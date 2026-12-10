@@ -101,15 +101,14 @@ h1 { line-height: 1.19; }
 .method .section-lead { max-width: 760px; margin: -5px auto 28px; text-align: center; }
 .section-heading h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 15px; font: 800 clamp(30px,4vw,46px)/1.12 var(--sans); letter-spacing: -.035em; color: var(--navy); }
 .abstract.section {
-  width: min(1200px, calc(100% - 80px));
+  width: min(1120px, calc(100% - 48px));
   display: grid; grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start; gap: 40px; margin-top: 40px; padding: 48px 40px;
+  align-items: start; gap: 48px; padding-block: 80px 40px;
 }
 .abstract .section-heading { position: sticky; top: 96px; margin: 0; }
 .abstract .section-heading h2 { font: 800 34px/1.1 var(--sans); letter-spacing: -.02em; }
 .abstract-copy { min-width: 0; color: #3a465d; font-size: 18px; line-height: 1.78; text-align: justify; hyphens: auto; }
 .abstract-copy p + p { margin-top: 18px; }
-#overview .paper-figure { margin: 0; padding: 0; border: 0; box-shadow: none; }
 .abstract-copy strong { color: var(--navy); font-weight: 700; }
 .paper-figure { padding: 18px; border: 1px solid var(--line); background: var(--white); border-radius: 22px; box-shadow: var(--shadow); }
 .figure-image { position: relative; display: block; width: 100%; background: white; padding: 0; border: 0; border-radius: 7px; overflow: hidden; }
@@ -358,12 +357,12 @@ dialog::backdrop { background: rgba(20,29,44,.79); }
 .player-options select { border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; background: white; }
 .player-options a { margin-left: auto; color: var(--accent); text-decoration: underline; }
 @media (max-width: 1080px) {
-  .abstract.section { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .abstract.section { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 60px; }
   .abstract .section-heading { position: static; }
 }
 @media (max-width: 880px) {
   .wrap, .nav-wrap { width: calc(100% - 42px); }
-  .page-panel, .abstract.section { width: calc(100% - 42px); padding-inline: 28px; }
+  .page-panel { width: calc(100% - 42px); padding-inline: 28px; }
   .page-panel > .wrap { width: 100%; }
   .primary-nav { gap: 14px; }
   .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -379,7 +378,7 @@ dialog::backdrop { background: rgba(20,29,44,.79); }
 }
 @media (max-width: 640px) {
   .wrap, .nav-wrap { width: calc(100% - 28px); }
-  .page-panel, .abstract.section { width: calc(100% - 28px); margin-block: 20px; padding: 30px 18px; border-radius: 22px; }
+  .page-panel { width: calc(100% - 28px); margin-block: 20px; padding: 30px 18px; border-radius: 22px; }
   .page-panel > .wrap { width: 100%; }
   .capability-chapter.page-panel { padding: 34px 14px 24px; }
   .method.page-panel { padding-inline: 14px; }
@@ -403,7 +402,7 @@ dialog::backdrop { background: rgba(20,29,44,.79); }
   .hero-glow-teal { right: -380px; }
   .section-kicker { font-size: 10px; letter-spacing: 1.6px; }
   .section { padding-block: 29px 33px; }
-  .abstract.section { padding-block: 30px; gap: 20px; }
+  .abstract.section { width: calc(100% - 32px); padding-block: 40px 32px; gap: 20px; }
   .abstract .section-heading h2 { font-size: 30px; }
   .abstract-copy { font-size: 16px; text-align: left; }
   .section-heading { margin-bottom: 15px; }
