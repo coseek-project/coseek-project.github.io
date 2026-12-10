@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
+  <link rel="stylesheet" href="styles.css?v=communication-focus-v1">
+  <script src="catalog.js?v=field-communication" defer></script>
+  <script src="media-data.js?v=elapsed-free" defer></script>
+  <script src="gallery.js?v=capabilities-v1-posters" defer></script>
+  <script src="capabilities.js?v=capabilities-v2" defer></script>
+  <script src="site.js?v=atmosphere-v1" defer></script>
+</head>
+<body>
+  <a class="skip" href="#abstract"><span lang="en">Skip to content</span></a>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#top" aria-label="CoSeek"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>CoSeek</a>
+      <nav class="primary-nav" aria-label="Sections">
+        <a class="nav-secondary" href="#abstract"><span lang="en">Abstract</span></a>
+        <a href="#scenario"><span lang="en">Capabilities</span></a>
+        <a href="#method"><span lang="en">Method</span></a>
+        <a href="#experiments"><span lang="en">Experiments</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-atmosphere" aria-hidden="true">
+        <span class="hero-glow hero-glow-blue"></span>
+        <span class="hero-glow hero-glow-teal"></span>
+        <span class="hero-glow hero-glow-warm"></span>
+        <div class="hero-grid"></div>
+        <svg class="hero-routes" viewBox="0 0 1440 740" fill="none" preserveAspectRatio="xMidYMid slice">
+          <g stroke="#4b77b3" stroke-width="1.5">
+            <path d="M-30 180H100Q122 180 122 202V280Q122 302 144 302H246Q268 302 268 324V384"/>
+            <path d="M-24 472H64Q86 472 86 494V562Q86 584 108 584H245"/>
+            <circle cx="268" cy="384" r="5" fill="#4b77b3"/>
+            <circle cx="122" cy="202" r="35" stroke-dasharray="3 7"/>
+          </g>
+          <g stroke="#4c968c" stroke-width="1.5">
+            <path d="M1470 150H1334Q1312 150 1312 172V258Q1312 280 1290 280H1204"/>
+            <path d="M1470 552H1370Q1348 552 1348 530V456Q1348 434 1326 434H1194Q1172 434 1172 456V506"/>
+            <circle cx="1204" cy="280" r="5" fill="#4c968c"/>
+            <circle cx="1172" cy="506" r="5" fill="#4c968c"/>
+            <circle cx="1312" cy="172" r="44" stroke-dasharray="3 7"/>
+          </g>
+        </svg>
+      </div>
+      <div class="wrap hero-inner">
+        <p class="hero-kicker"><span aria-hidden="true"></span>Large-Scale Cooperative Search</p>
+        <h1 id="title">
+          <span class="hero-mark">Co<span>Seek</span></span>
+          <span lang="en" class="hero-title">Belief-Guided Regional Coordination <span class="hero-title-detail"><span class="hero-title-task">for <strong>Decentralized <span class="hero-nowrap">Multi-Robot</span> Target Search</strong></span> <span class="hero-title-condition">under <strong>Limited Communication</strong></span></span></span>
+        </h1>
+        <div class="hero-actions">
+          <a class="hero-button hero-button-primary" href="#scenario">Explore CoSeek <span aria-hidden="true">→</span></a>
+          <a class="hero-button" href="#real-world"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z"/></svg>Real-world trials</a>
+        </div>
+        <ul class="hero-principles" aria-label="Communication and decision conditions"><li>Range-limited links</li><li>Intermittent information exchange</li><li>Fully decentralized decisions</li></ul>
+      </div>
+    </section>
+
+    <section class="wrap abstract section" id="abstract" aria-labelledby="abstract-heading">
+      <header class="section-heading">
+        <h2 id="abstract-heading">Abstract</h2>
+      </header>
+      <div class="abstract-copy">
+        <div lang="en">
+          <p>Efficient multi-robot target search in large-scale unknown environments requires continuous integration of fragmented target evidence and effective coordination of search effort. However, communication constraints delay evidence exchange, leaving robots with divergent assessments of evolving regional search values and hindering complementary search. To address this challenge, we present <strong>CoSeek</strong>, a fully decentralized framework coupling persistent regional belief reasoning with distributed search coordination.</p>
+          <p><strong>To organize spatially and temporally distributed search information,</strong> we introduce Target Search Regions (TSRs) that associate accumulated target evidence with exploration progress, providing persistent and compact units for information exchange and coordination. <strong>To continually refine regional target beliefs</strong>, we formulate a recursive model combining scene-conditioned priors and far-field visual cues beyond the current geometric map, while discounting beliefs as unsuccessful search coverage accumulates. <strong>To mitigate belief discrepancies</strong>, robots opportunistically exchange TSR states and integrate evidence according to its role in belief inference. <strong>To sustain complementary search despite inconsistent local states</strong>, each robot independently performs belief-guided team allocation, using asynchronously available team assignment information to resolve potential decision conflicts.</p>
+          <p>Extensive experiments spanning large-scale outdoor multi-instance search, standard indoor benchmarks, and real-world deployments demonstrate improved target discovery and reduced search redundancy relative to existing methods, with sustained coordination under changing connectivity and team membership.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="overview">
+      <header class="section-heading"><p class="section-kicker">System overview</p><h2><span lang="en">CoSeek at a glance</span></h2></header>
+      <figure class="paper-figure">
+        <button id="expand-figure" class="figure-image" type="button" aria-label="Expand Figure 1">
+          <img src="assets/project/overview.webp" width="2798" height="986" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes.">
+          <span class="expand" aria-hidden="true">⤢</span>
+        </button>
+        <figcaption>
+          <span lang="en"><strong>Figure 1.</strong> Search challenges, belief-guided coordination, and observed search outcomes.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="capabilities" id="scenario" aria-label="CoSeek capabilities">
+      <article class="capability-chapter" id="target-search" aria-labelledby="target-search-heading">
+        <div class="wrap">
+          <header class="capability-heading">
+            <p class="capability-eyebrow"><span>01</span> Persistent Target-Directed Search</p>
+            <h2 id="target-search-heading">Organize evidence. Guide the search.</h2>
+            <p class="capability-deck">Bring evidence from different times, places, and robots into persistent regional beliefs under limited communication.</p>
+          </header>
+          <div class="capability-player" data-capability="reasoning">
+            <div class="capability-screen">
+              <video id="reasoning-video" controls playsinline muted loop preload="none" poster="assets/project/scenario-intermittent.jpg" aria-label="Evidence organization and regional belief reasoning illustration">
+                <source src="assets/project/scenario-intermittent.mp4" type="video/mp4">
+              </video>
+              <span class="capability-scene-label">Persistent regional beliefs</span>
+            </div>
+            <div class="capability-controls" hidden>
+              <div class="capability-transport">
+                <button class="capability-play" type="button" aria-label="Play regional belief reasoning">Play</button>
+                <button class="capability-replay" type="button" aria-label="Replay regional belief reasoning">↺</button>
+                <input class="capability-seek" type="range" min="0" max="12" value="0" step="0.01" aria-label="Regional belief reasoning timeline">
+                <output class="capability-time">0:00 / 0:12</output>
+                <button class="capability-fullscreen" type="button" aria-label="Full screen regional belief reasoning">⤢</button>
+              </div>
+              <div class="capability-steps" role="group" aria-label="Regional belief reasoning chapters"></div>
+            </div>
+            <div class="capability-caption">
+              <span class="capability-caption-index" aria-hidden="true">01</span>
+              <div><h3>Organize evidence across time, space, and robots.</h3><p>Observations arrive from different robots, viewpoints, and times. Persistent TSRs associate this evidence with stable regional identities.</p></div>
+            </div>
+          </div>
+          <div class="capability-notes">
+            <p><strong>Distinct spatial meanings and temporal evolution.</strong> Scene context defines regional priors that change as scene estimates evolve. Far-field cues support regions before reliable object localization and persist beyond the current view. Negative evidence strengthens as unsuccessful search coverage accumulates. TSRs retain these components separately for recursive updates and asynchronous exchange.</p>
+            <a href="#out-campus-car-1">Watch a campus search <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="capability-chapter capability-coordination" id="team-search" aria-labelledby="team-search-heading">
+        <div class="wrap">
+          <header class="capability-heading">
+            <p class="capability-eyebrow"><span>02</span> Complementary Search under Limited Communication</p>
+            <h2 id="team-search-heading">Keep search efforts complementary.</h2>
+            <p class="capability-deck">Coordinate from local evidence and intermittently received teammate information as connections and team membership change.</p>
+          </header>
+          <div class="capability-tabs" role="tablist" aria-label="Coordination scenarios" hidden>
+            <button id="communication-tab" type="button" role="tab" aria-selected="true" aria-controls="coordination-panel" data-scene="communication">Intermittent communication</button>
+            <button id="membership-tab" type="button" role="tab" aria-selected="false" aria-controls="coordination-panel" tabindex="-1" data-scene="membership">Changing team</button>
+          </div>
+          <div class="capability-player" id="coordination-panel" data-capability="coordination" role="tabpanel" aria-labelledby="communication-tab" tabindex="0">
+            <div class="capability-screen">
+              <video id="coordination-video" controls playsinline muted loop preload="none" poster="assets/project/scenario-complementary.jpg" aria-label="Complementary search under intermittent communication">
+                <source src="assets/project/scenario-complementary.mp4" type="video/mp4">
+              </video>
+              <span class="capability-scene-label">Intermittent communication</span>
+            </div>
+            <div class="capability-controls" hidden>
+              <div class="capability-transport">
+                <button class="capability-play" type="button" aria-label="Play coordination scenario">Play</button>
+                <button class="capability-replay" type="button" aria-label="Replay coordination scenario">↺</button>
+                <input class="capability-seek" type="range" min="0" max="12" value="0" step="0.01" aria-label="Coordination scenario timeline">
+                <output class="capability-time">0:00 / 0:12</output>
+                <button class="capability-fullscreen" type="button" aria-label="Full screen coordination scenario">⤢</button>
+              </div>
+              <div class="capability-steps" role="group" aria-label="Coordination scenario chapters"></div>
+            </div>
+            <div class="capability-caption">
+              <span class="capability-caption-index" aria-hidden="true">01</span>
+              <div><h3>Retain the local team view.</h3><p>Robots continue with their local search states and previously received teammate information.</p></div>
+            </div>
+          </div>
+          <div class="capability-notes">
+            <p class="coordination-note"><strong>Local decisions, complementary effort.</strong> Regional beliefs guide where to search, while available teammate assignments help reduce redundant task choices.</p>
+            <a class="coordination-replay-link" href="#out-factory-dynamic">Watch a changing-team search <span aria-hidden="true">↗</span></a>
+          </div>
+          <noscript><p class="capability-fallback"><a href="assets/project/scenario-team.mp4">Watch the changing-team illustration ↗</a></p></noscript>
+        </div>
+      </article>
+    </section>
+
+    <section class="method section" id="method">
+      <div class="wrap">
+        <header class="section-heading"><p class="section-kicker">Inside CoSeek</p><h2><span lang="en">Method framework</span></h2></header>
+        <p class="section-lead">
+          <span lang="en">Follow how CoSeek represents TSR state, updates beliefs, exchanges evidence, assigns regions, and incorporates execution feedback.</span>
+        </p>
+        <div class="method-frame">
+          <video id="method-video" class="wide-video" controls playsinline muted loop preload="none" poster="assets/project/method-v3.jpg" aria-label="Animated method framework">
+            <source src="assets/project/method-v3.mp4" type="video/mp4">
+          </video>
+          <div class="method-controls" hidden>
+            <div class="method-timeline" role="group" aria-label="Animation chapters">
+              <input id="method-seek" type="range" min="0" max="40" value="0" step="0.01" aria-label="Animation timeline">
+              <div class="method-chapters">
+                <button type="button" data-time="0" aria-current="step">
+                  <span class="chapter-time">0:00</span><span>Framework</span>
+                </button>
+                <button type="button" data-time="3.176">
+                  <span class="chapter-time">0:03.2</span><span>TSR search state</span>
+                </button>
+                <button type="button" data-time="10.412">
+                  <span class="chapter-time">0:10.4</span><span>Recursive belief update</span>
+                </button>
+                <button type="button" data-time="18.824">
+                  <span class="chapter-time">0:18.8</span><span>Opportunistic exchange</span>
+                </button>
+                <button type="button" data-time="26">
+                  <span class="chapter-time">0:26</span><span>Distributed assignment</span>
+                </button>
+                <button type="button" data-time="33.529">
+                  <span class="chapter-time">0:33.5</span><span>Online update</span>
+                </button>
+              </div>
+            </div>
+            <div class="method-toolbar">
+              <button id="method-play" class="solid-button" type="button">
+                <span lang="en">Play</span>
+              </button>
+              <output id="method-time" for="method-seek" aria-live="off">0:00 / 0:40</output>
+              <button id="method-fullscreen" class="plain-button" type="button" aria-label="Full screen">⤢</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section experiments" id="experiments">
+      <header class="section-heading"><p class="section-kicker">From simulation to the field</p><h2><span lang="en">Experiments</span></h2></header>
+      <nav class="experiment-nav" aria-label="Experiment categories">
+        <a href="#real-world"><span lang="en">Real-world</span></a>
+        <a href="#outdoor"><span lang="en">Outdoor</span></a>
+        <a href="#indoor"><span lang="en">Indoor</span></a>
+        <a href="#comparison"><span lang="en">Comparisons</span></a>
+      </nav>
+      <div id="gallery"></div>
+      <noscript>Enable JavaScript to browse experiment videos.</noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap"><a class="wordmark" href="#top">CoSeek</a><a href="#top"><span lang="en">Back to top</span></a></div></footer>
+  <template id="field-setup">
+    <div class="field-setup">
+      <div class="field-platform">
+        <h4><span lang="en">Robot platform</span></h4>
+        <img src="assets/project/field-team.webp" width="856" height="530" loading="lazy" alt="Three ground robots used in the field trials">
+        <img class="equipment-image" src="assets/project/field-platform.webp" width="1106" height="556" loading="lazy" alt="Sensor, computing and wireless hardware layout">
+        <dl>
+          <div><dt><span lang="en">Onboard computer</span></dt><dd>Jetson AGX Orin (64 GB)</dd></div>
+          <div><dt><span lang="en">Depth camera</span></dt><dd>RealSense D435i</dd></div>
+          <div><dt><span lang="en">LiDAR</span></dt><dd>Livox Mid-360</dd></div>
+          <div><dt><span lang="en">Wireless mesh</span></dt><dd>MESHCOM ML750C</dd></div>
+        </dl>
+      </div>
+      <div class="field-sites">
+        <h4><span lang="en">Field sites</span></h4>
+        <div class="site-tiles">
+          <figure>
+            <img src="assets/project/site-open.webp" width="1146" height="900" loading="lazy" alt="Overhead view of the open outdoor site">
+            <figcaption><strong><span lang="en">Open outdoor site</span></strong><span lang="en">178 × 182 m · Black car</span></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/project/site-teaching.webp" width="1250" height="839" loading="lazy" alt="Overhead view of the teaching building">
+            <figcaption><strong><span lang="en">Teaching building</span></strong><span lang="en">83 × 71 m · Fire extinguisher</span></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/project/site-mixed.webp" width="1250" height="743" loading="lazy" alt="Overhead view of the indoor–outdoor site">
+            <figcaption><strong><span lang="en">Indoor–outdoor site</span></strong><span lang="en">75 × 99 m · Chair</span></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/project/site-community.webp" width="490" height="427" loading="lazy" alt="Overhead view of the residential community">
+            <figcaption><strong><span lang="en">Residential community</span></strong><span lang="en">93 × 90 m · Bench</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </template>
+  <dialog id="figure-dialog" aria-label="Figure 1">
+    <div class="dialog-head"><strong><span lang="en">Figure 1</span></strong><form method="dialog"><button class="plain-button" aria-label="Close">×</button></form></div>
+    <img class="expanded-figure" src="assets/project/overview.webp" alt="Full-resolution CoSeek overview figure">
+  </dialog>
+</body>
+</html>
