@@ -6,7 +6,7 @@
   <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
   <meta name="theme-color" content="#f6f8fc">
   <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
-  <link rel="stylesheet" href="styles.css?v=communication-focus-v1">
+  <link rel="stylesheet" href="styles.css?v=selected-results-v2">
   <script src="catalog.js?v=field-communication" defer></script>
   <script src="media-data.js?v=elapsed-free" defer></script>
   <script src="gallery.js?v=capabilities-v1-posters" defer></script>
@@ -222,9 +222,56 @@
         <a href="#outdoor"><span lang="en">Outdoor</span></a>
         <a href="#indoor"><span lang="en">Indoor</span></a>
         <a href="#comparison"><span lang="en">Comparisons</span></a>
+        <a href="#results"><span lang="en">Results</span></a>
       </nav>
       <div id="gallery"></div>
       <noscript>Enable JavaScript to browse experiment videos.</noscript>
+      <section class="results-section" id="results" aria-label="Quantitative evaluation">
+        <article class="results-block" aria-labelledby="recall-heading">
+          <header class="results-heading">
+            <p class="section-kicker">Outdoor evaluation</p>
+            <h3 id="recall-heading">Find more within the same search budget.</h3>
+            <p class="results-deck">Multi-instance search across campus, factory, and forest environments, with three robots and a 500 m team travel budget.</p>
+          </header>
+          <div class="recall-panel">
+            <figure class="result-chart">
+              <a href="assets/project/results/outdoor-recall.svg" target="_blank" rel="noopener" aria-label="Open full-size outdoor recall chart">
+                <img src="assets/project/results/outdoor-recall.svg" width="740" height="465" loading="lazy" alt="Outdoor target recall: CoSeek achieves 64.25% with unrestricted communication and 57.17% at 20 m, compared with 37.55% for MCoCoNav and 25.75% for M-TARE at 20 m. Error bars show standard deviations.">
+              </a>
+            </figure>
+            <div class="recall-takeaway">
+              <p class="results-condition">With a 20 m communication range</p>
+              <p class="recall-highlight">57.17<span>%</span></p>
+              <p class="recall-highlight-label">target recall across outdoor environments</p>
+              <p class="recall-comparison">M-TARE reaches <strong>25.75%</strong> under the same communication constraint.</p>
+            </div>
+          </div>
+          <p class="results-caption">Three robots; mean ± standard deviation over five runs. Communication is unrestricted unless a range is marked; Multi-ApexNav searches independently. <a href="assets/project/results/recall-data.csv" download>Chart data ↗</a></p>
+        </article>
+        <article class="results-block" aria-labelledby="communication-results-heading">
+          <header class="results-heading">
+            <p class="section-kicker">Communication efficiency</p>
+            <h3 id="communication-results-heading">Keep searching with limited communication.</h3>
+            <p class="results-deck">Intermittent information exchange sustains complementary search while keeping communication costs low.</p>
+          </header>
+          <div class="communication-results">
+            <figure class="communication-chart">
+              <a href="assets/project/results/communication-recall.png" target="_blank" rel="noopener" aria-label="Open full-size communication-range recall chart">
+                <img src="assets/project/results/communication-recall.png" width="864" height="564" loading="lazy" alt="Campus recall over the normalized team travel budget under no communication, 10 m links, 20 m links, and full communication. The 20 m setting reaches approximately 92% of full-communication recall. Shading shows standard deviations across trials.">
+              </a>
+            </figure>
+            <div class="communication-takeaway">
+              <p class="results-condition">With a 20 m communication range</p>
+              <dl class="communication-metrics">
+                <div><dt>of full-communication recall</dt><dd>≈92<span>%</span></dd></div>
+                <div><dt>of full-communication data volume</dt><dd>13.2<span>%</span></dd></div>
+                <div><dt>search overlap: no communication → 20 m</dt><dd class="overlap-metric">49.47% <span>→</span> 24.58%</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="results-caption">Campus evaluation · 3 robots · 500 m team travel budget. Shaded bands indicate standard deviations across trials.</p>
+        </article>
+      </section>
     </section>
   </main>
 

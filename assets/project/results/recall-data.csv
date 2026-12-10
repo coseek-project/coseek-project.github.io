@@ -1,0 +1,9 @@
+environment,method,communication,recall_mean,recall_sd
+Outdoor,RRT Exploration,Unrestricted,28.87,16.53
+Outdoor,M-TARE,Unrestricted,31.23,15.6
+Outdoor,Multi-ApexNav,Independent,34.81,10.52
+Outdoor,Co-NavGPT,Unrestricted,22.17,13.75
+Outdoor,MCoCoNav,Unrestricted,37.55,8.48
+Outdoor,CoSeek,Unrestricted,64.25,12.83
+Outdoor,M-TARE (20 m),20 m,25.75,10.6
+Outdoor,CoSeek (20 m),20 m,57.17,9.37
