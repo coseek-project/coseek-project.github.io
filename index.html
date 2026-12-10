@@ -72,7 +72,7 @@
         <div lang="en">
           <p>Efficient multi-robot target search in large-scale unknown environments requires continuous integration of fragmented target evidence and effective coordination of search effort. However, communication constraints delay evidence exchange, leaving robots with divergent assessments of evolving regional search values and hindering complementary search. To address this challenge, we present <strong>CoSeek</strong>, a fully decentralized framework coupling persistent regional belief reasoning with distributed search coordination.</p>
           <p><strong>To organize spatially and temporally distributed search information,</strong> we introduce Target Search Regions (TSRs) that associate accumulated target evidence with exploration progress, providing persistent and compact units for information exchange and coordination. <strong>To continually refine regional target beliefs</strong>, we formulate a recursive model combining scene-conditioned priors and far-field visual cues beyond the current geometric map, while discounting beliefs as unsuccessful search coverage accumulates. <strong>To mitigate belief discrepancies</strong>, robots opportunistically exchange TSR states and integrate evidence according to its role in belief inference. <strong>To sustain complementary search despite inconsistent local states</strong>, each robot independently performs belief-guided team allocation, using asynchronously available team assignment information to resolve potential decision conflicts.</p>
-          <p>Extensive experiments spanning large-scale outdoor multi-instance search, standard indoor benchmarks, and real-world deployments demonstrate improved target discovery and reduced search redundancy relative to existing methods, with sustained coordination under changing connectivity and team membership.</p>
+          <p>Extensive experiments spanning large-scale outdoor multi-instance search, standard indoor benchmarks, and real-world deployments demonstrate improved target discovery, with sustained coordination under changing connectivity and team membership. In outdoor search, CoSeek retains <strong>89.0%</strong> of its full-communication recall while transmitting only <strong>14.8%</strong> as much data at a communication range of 20 m.</p>
         </div>
       </div>
     </section>
@@ -245,14 +245,14 @@
               <p class="results-condition">With a 20 m communication range</p>
               <p class="recall-highlight">57.17<span>%</span></p>
               <p class="recall-highlight-label">target recall across outdoor environments</p>
-              <p class="recall-comparison">M-TARE reaches <strong>25.75%</strong> under the same communication constraint.</p>
+              <p class="recall-comparison">M-TARE reaches <strong>25.75%</strong> under the same communication constraint. At 20 m, CoSeek retains <strong>89.0%</strong> of its unrestricted-communication recall using <strong>14.8%</strong> of the transmitted data.</p>
             </div>
           </div>
           <p class="results-caption">Three robots; mean ± standard deviation over five runs. Communication is unrestricted unless a range is marked; Multi-ApexNav searches independently. <a href="assets/project/results/recall-data.csv" download>Chart data ↗</a></p>
         </article>
         <article class="results-block" aria-labelledby="communication-results-heading">
           <header class="results-heading">
-            <p class="section-kicker">Communication efficiency</p>
+            <p class="section-kicker">Campus communication evaluation</p>
             <h3 id="communication-results-heading">Keep searching with limited communication.</h3>
             <p class="results-deck">Intermittent information exchange sustains complementary search while keeping communication costs low.</p>
           </header>
