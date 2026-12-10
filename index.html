@@ -6,7 +6,7 @@
   <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
   <meta name="theme-color" content="#f6f8fc">
   <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
-  <link rel="stylesheet" href="styles.css?v=selected-results-v2">
+  <link rel="stylesheet" href="styles.css?v=section-panels-v1">
   <script src="catalog.js?v=field-communication" defer></script>
   <script src="media-data.js?v=elapsed-free" defer></script>
   <script src="gallery.js?v=capabilities-v1-posters" defer></script>
@@ -64,7 +64,7 @@
       </div>
     </section>
 
-    <section class="wrap abstract section" id="abstract" aria-labelledby="abstract-heading">
+    <section class="wrap abstract section page-panel" id="abstract" aria-labelledby="abstract-heading">
       <header class="section-heading">
         <h2 id="abstract-heading">Abstract</h2>
       </header>
@@ -77,7 +77,7 @@
       </div>
     </section>
 
-    <section class="wrap section" id="overview">
+    <section class="wrap section page-panel" id="overview">
       <header class="section-heading"><p class="section-kicker">System overview</p><h2><span lang="en">CoSeek at a glance</span></h2></header>
       <figure class="paper-figure">
         <button id="expand-figure" class="figure-image" type="button" aria-label="Expand Figure 1">
@@ -91,7 +91,7 @@
     </section>
 
     <section class="capabilities" id="scenario" aria-label="CoSeek capabilities">
-      <article class="capability-chapter" id="target-search" aria-labelledby="target-search-heading">
+      <article class="capability-chapter page-panel" id="target-search" aria-labelledby="target-search-heading">
         <div class="wrap">
           <header class="capability-heading">
             <p class="capability-eyebrow"><span>01</span> Persistent Target-Directed Search</p>
@@ -127,7 +127,7 @@
         </div>
       </article>
 
-      <article class="capability-chapter capability-coordination" id="team-search" aria-labelledby="team-search-heading">
+      <article class="capability-chapter capability-coordination page-panel" id="team-search" aria-labelledby="team-search-heading">
         <div class="wrap">
           <header class="capability-heading">
             <p class="capability-eyebrow"><span>02</span> Complementary Search under Limited Communication</p>
@@ -169,7 +169,7 @@
       </article>
     </section>
 
-    <section class="method section" id="method">
+    <section class="method section page-panel" id="method">
       <div class="wrap">
         <header class="section-heading"><p class="section-kicker">Inside CoSeek</p><h2><span lang="en">Method framework</span></h2></header>
         <p class="section-lead">
@@ -216,14 +216,16 @@
     </section>
 
     <section class="wrap section experiments" id="experiments">
-      <header class="section-heading"><p class="section-kicker">From simulation to the field</p><h2><span lang="en">Experiments</span></h2></header>
-      <nav class="experiment-nav" aria-label="Experiment categories">
-        <a href="#real-world"><span lang="en">Real-world</span></a>
-        <a href="#outdoor"><span lang="en">Outdoor</span></a>
-        <a href="#indoor"><span lang="en">Indoor</span></a>
-        <a href="#comparison"><span lang="en">Comparisons</span></a>
-        <a href="#results"><span lang="en">Results</span></a>
-      </nav>
+      <div class="experiment-intro">
+        <header class="section-heading"><p class="section-kicker">From simulation to the field</p><h2><span lang="en">Experiments</span></h2></header>
+        <nav class="experiment-nav" aria-label="Experiment categories">
+          <a href="#real-world"><span lang="en">Real-world</span></a>
+          <a href="#outdoor"><span lang="en">Outdoor</span></a>
+          <a href="#indoor"><span lang="en">Indoor</span></a>
+          <a href="#comparison"><span lang="en">Comparisons</span></a>
+          <a href="#results"><span lang="en">Results</span></a>
+        </nav>
+      </div>
       <div id="gallery"></div>
       <noscript>Enable JavaScript to browse experiment videos.</noscript>
       <section class="results-section" id="results" aria-label="Quantitative evaluation">
