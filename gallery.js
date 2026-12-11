@@ -76,6 +76,7 @@
 
   function playbackFeedback(player, status, fallback) {
     let timer;
+    let failed = false;
     const show = message => {
       clearTimeout(timer);
       status.textContent = message;
@@ -85,18 +86,24 @@
       clearTimeout(timer);
       status.hidden = true;
     };
+    const failure = message => {
+      failed = true;
+      show(message);
+    };
     const wait = () => {
       show(player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ? "Loading video…" : "Buffering…");
       timer = setTimeout(() => show("Connection is slow. " + fallback), 6500);
     };
     player.addEventListener("waiting", wait);
-    for (const event of ["playing", "pause", "ended"]) player.addEventListener(event, clear);
-    player.addEventListener("error", () => show("Could not load the video. " + fallback));
+    for (const event of ["playing", "ended"]) player.addEventListener(event, clear);
+    player.addEventListener("pause", () => { if (!failed) clear(); });
+    player.addEventListener("error", () => failure("Could not load the video. " + fallback));
     return () => {
+      failed = false;
       wait();
       player.play().catch(error => {
-        if (error.name === "NotAllowedError") show("Press Play to start the video.");
-        else if (error.name !== "AbortError") show("Could not play the video. " + fallback);
+        if (error.name === "NotAllowedError") failure("Press Play to start the video.");
+        else if (error.name !== "AbortError") failure("Could not play the video. " + fallback);
       });
     };
   }
