@@ -6,12 +6,12 @@
   <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
   <meta name="theme-color" content="#f6f8fc">
   <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
-  <link rel="stylesheet" href="styles.css?v=code-status-v3">
+  <link rel="stylesheet" href="styles.css?v=deferred-media">
   <script src="catalog.js?v=field-communication" defer></script>
   <script src="media-data.js?v=elapsed-free" defer></script>
-  <script src="gallery.js?v=capabilities-v1-posters" defer></script>
-  <script src="capabilities.js?v=capabilities-v2" defer></script>
-  <script src="site.js?v=atmosphere-v1" defer></script>
+  <script src="gallery.js?v=streaming-video" defer></script>
+  <script src="capabilities.js?v=streaming-video" defer></script>
+  <script src="site.js?v=deferred-media" defer></script>
 </head>
 <body>
   <a class="skip" href="#abstract"><span lang="en">Skip to content</span></a>
@@ -81,8 +81,9 @@
     <section class="wrap section" id="overview">
       <header class="section-heading"><p class="section-kicker">System overview</p><h2><span lang="en">CoSeek at a glance</span></h2></header>
       <figure class="paper-figure">
-        <button id="expand-figure" class="figure-image" type="button" aria-label="Expand Figure 1">
-          <img src="assets/project/overview.webp" width="2798" height="986" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes.">
+        <button id="expand-figure" class="figure-image" type="button" aria-label="Expand Figure 1" data-lazy-image>
+          <template><img src="assets/project/overview.webp" width="2798" height="986" decoding="async" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes."></template>
+          <noscript><img src="assets/project/overview.webp" width="2798" height="986" loading="lazy" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes."></noscript>
           <span class="expand" aria-hidden="true">⤢</span>
         </button>
         <figcaption>
@@ -101,7 +102,7 @@
           </header>
           <div class="capability-player" data-capability="reasoning">
             <div class="capability-screen">
-              <video id="reasoning-video" controls playsinline muted loop preload="none" poster="assets/project/scenario-intermittent.jpg" aria-label="Evidence organization and regional belief reasoning illustration">
+              <video id="reasoning-video" controls playsinline muted loop preload="none" data-poster="assets/project/scenario-intermittent.jpg" aria-label="Evidence organization and regional belief reasoning illustration">
                 <source src="assets/project/scenario-intermittent.mp4" type="video/mp4">
               </video>
               <span class="capability-scene-label">Persistent regional beliefs</span>
@@ -141,7 +142,7 @@
           </div>
           <div class="capability-player" id="coordination-panel" data-capability="coordination" role="tabpanel" aria-labelledby="communication-tab" tabindex="0">
             <div class="capability-screen">
-              <video id="coordination-video" controls playsinline muted loop preload="none" poster="assets/project/scenario-complementary.jpg" aria-label="Complementary search under intermittent communication">
+              <video id="coordination-video" controls playsinline muted loop preload="none" data-poster="assets/project/scenario-complementary.jpg" aria-label="Complementary search under intermittent communication">
                 <source src="assets/project/scenario-complementary.mp4" type="video/mp4">
               </video>
               <span class="capability-scene-label">Intermittent communication</span>
@@ -177,7 +178,7 @@
           <span lang="en">Follow how CoSeek represents TSR state, updates beliefs, exchanges evidence, assigns regions, and incorporates execution feedback.</span>
         </p>
         <div class="method-frame">
-          <video id="method-video" class="wide-video" controls playsinline muted loop preload="none" poster="assets/project/method-v3.jpg" aria-label="Animated method framework">
+          <video id="method-video" class="wide-video" controls playsinline muted loop preload="none" data-poster="assets/project/method-v3.jpg" aria-label="Animated method framework">
             <source src="assets/project/method-v3.mp4" type="video/mp4">
           </video>
           <div class="method-controls" hidden>
@@ -317,7 +318,7 @@
   </template>
   <dialog id="figure-dialog" aria-label="Figure 1">
     <div class="dialog-head"><strong><span lang="en">Figure 1</span></strong><form method="dialog"><button class="plain-button" aria-label="Close">×</button></form></div>
-    <img class="expanded-figure" src="assets/project/overview.webp" alt="Full-resolution CoSeek overview figure">
+    <template><img class="expanded-figure" src="assets/project/overview.webp" alt="Full-resolution CoSeek overview figure"></template>
   </dialog>
 </body>
 </html>

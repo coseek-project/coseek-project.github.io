@@ -27,7 +27,6 @@
       ],
     },
   };
-  const urls = new Map();
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const mayAutoplay = () => !reduceMotion.matches && !navigator.connection?.saveData;
   const formatTime = seconds => {
@@ -35,19 +34,9 @@
     return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
   };
 
-  function sourceUrl(file) {
-    const path = "assets/project/" + file + ".mp4";
-    if (!urls.has(path)) {
-      urls.set(path, fetch(path).then(response => {
-        if (!response.ok) throw new Error("Video unavailable");
-        return response.blob();
-      }).then(blob => URL.createObjectURL(blob)).catch(() => path));
-    }
-    return urls.get(path);
-  }
-
   function createPlayer(root) {
     const video = root.querySelector("video");
+    const source = video.querySelector("source");
     const controls = root.querySelector(".capability-controls");
     const play = root.querySelector(".capability-play");
     const replay = root.querySelector(".capability-replay");
@@ -60,9 +49,6 @@
     const index = root.querySelector(".capability-caption-index");
     const sceneLabel = root.querySelector(".capability-scene-label");
     let key = root.dataset.capability === "reasoning" ? "reasoning" : "communication";
-    let preparedKey = null;
-    let pending = null;
-    let version = 0;
     let manualPause = false;
     let visible = false;
 
@@ -86,39 +72,13 @@
       });
     };
 
-    function prepare() {
-      if (preparedKey === key) return pending;
-      preparedKey = key;
-      const loadVersion = ++version;
-      const file = scenes[key].file;
-      pending = sourceUrl(file).then(url => {
-        if (loadVersion !== version) return false;
-        video.src = url;
-        video.load();
-        return true;
-      });
-      return pending;
-    }
+    const startPlayback = () => video.play().catch(() => {});
 
-    async function startPlayback(onlyWhenVisible = false) {
-      const selected = key;
-      const ready = await prepare();
-      if (ready && key === selected && !manualPause && (!onlyWhenVisible || (visible && !document.hidden))) video.play().catch(() => {});
-    }
-
-    async function jumpTo(position) {
+    function jumpTo(position) {
       manualPause = false;
-      const selected = key;
-      await prepare();
-      if (key !== selected) return;
-      const jump = () => {
-        if (key !== selected) return;
-        video.currentTime = position;
-        sync();
-      };
-      if (Number.isFinite(video.duration)) jump();
-      else video.addEventListener("loadedmetadata", jump, { once: true });
-      video.play().catch(() => {});
+      video.currentTime = position;
+      sync();
+      startPlayback();
     }
 
     function renderSteps() {
@@ -139,8 +99,8 @@
       video.pause();
       key = next;
       manualPause = false;
-      video.removeAttribute("src");
-      video.querySelector("source").src = "assets/project/" + scenes[key].file + ".mp4";
+      source.src = "assets/project/" + scenes[key].file + ".mp4";
+      delete video.dataset.poster;
       video.poster = "assets/project/" + scenes[key].file + ".jpg";
       video.setAttribute("aria-label", scenes[key].label);
       sceneLabel.textContent = scenes[key].label;
@@ -176,22 +136,16 @@
     sync();
 
     if ("IntersectionObserver" in window) {
-      const warmup = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        prepare();
-        warmup.disconnect();
-      }, { rootMargin: "400px 0px" });
-      warmup.observe(video);
       const observer = new IntersectionObserver(entries => {
-        visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .25;
+        visible = entries.at(-1).intersectionRatio >= .25;
         if (!visible) video.pause();
-        else if (!manualPause && mayAutoplay()) startPlayback(true);
+        else if (!document.hidden && !manualPause && mayAutoplay()) startPlayback();
       }, { threshold: [0, .25] });
       observer.observe(video);
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) video.pause();
-      else if (visible && !manualPause && mayAutoplay()) startPlayback(true);
+      else if (visible && !manualPause && mayAutoplay()) startPlayback();
     });
     return { select };
   }

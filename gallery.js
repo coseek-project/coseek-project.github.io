@@ -20,7 +20,6 @@
   const methodTime = document.querySelector("#method-time");
   const methodFullscreen = document.querySelector("#method-fullscreen");
   let activeExperiment = null;
-  let pendingExperiment = null;
 
   function el(tag, className, content) {
     const element = document.createElement(tag);
@@ -66,23 +65,12 @@
     if (video.note) container.append(el("p", "dynamic-note", video.note));
   }
 
-  async function seekableUrl(source) {
-    // A complete local Blob gives the browser a seekable source even when the host ignores byte ranges.
-    const response = await fetch(source);
-    if (!response.ok || response.headers.get("content-type")?.includes("text/html")) {
-      throw new Error("Video request failed");
-    }
-    const file = await response.blob();
-    if (!file.size) throw new Error("Empty video");
-    return URL.createObjectURL(file.slice(0, file.size, "video/mp4"));
-  }
-
   function openFullscreen(video) {
     if (video.requestFullscreen && document.fullscreenEnabled) video.requestFullscreen().catch(() => {});
     else video.webkitEnterFullscreen?.();
   }
 
-  async function playExperiment(info, surface, options) {
+  function playExperiment(info, surface, options) {
     const player = el("video", "card-video");
     player.controls = true;
     player.playsInline = true;
@@ -148,7 +136,8 @@
     options.append(label, openFile);
     options.hidden = false;
 
-    pendingExperiment = player;
+    activeExperiment?.pause();
+    activeExperiment = player;
     surface.replaceChildren(player, fullscreen, loading);
     player.focus({ preventScroll: true });
 
@@ -164,8 +153,8 @@
       method.pause();
     });
 
-    player.src = await seekableUrl(source).catch(() => source);
-    if (pendingExperiment === player) player.play().catch(() => { loading.hidden = !player.error; });
+    player.src = source;
+    player.play().catch(() => {});
   }
 
   function makeCard(video) {
@@ -224,68 +213,14 @@
     gallery.append(section);
   }
 
-  document.querySelector("#expand-figure").addEventListener("click", () => figureDialog.showModal());
+  document.querySelector("#expand-figure").addEventListener("click", () => {
+    const image = figureDialog.querySelector("template");
+    if (image) image.replaceWith(image.content);
+    figureDialog.showModal();
+  });
   figureDialog.addEventListener("click", event => {
     if (event.target === figureDialog) figureDialog.close();
   });
-
-  async function prepareInlineVideo(video) {
-    const source = video.querySelector("source").src;
-    const url = await seekableUrl(source).catch(() => source);
-    if (video.currentTime > 0 || !video.paused) {
-      if (url !== source) URL.revokeObjectURL(url);
-      return;
-    }
-
-    await new Promise(resolve => {
-      const finish = () => {
-        video.removeEventListener("canplay", finish);
-        video.removeEventListener("error", finish);
-        resolve();
-      };
-      video.addEventListener("canplay", finish);
-      video.addEventListener("error", finish);
-      video.preload = "auto";
-      video.src = url;
-    });
-  }
-
-  function autoplayInlineGroup(target, videos) {
-    let ready;
-    let visible = false;
-    let started = false;
-    const preload = () => (ready ??= Promise.all(videos.map(prepareInlineVideo)));
-
-    async function playWhenReady() {
-      await preload();
-      if (!visible || started) return;
-      started = true;
-      for (const video of videos) {
-        video.muted = true;
-        if (!video.error) video.play().catch(() => {});
-      }
-    }
-
-    if (!("IntersectionObserver" in window)) {
-      visible = true;
-      playWhenReady();
-      return;
-    }
-
-    const warmup = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      warmup.disconnect();
-      preload();
-    }, { rootMargin: "520px 0px" });
-    const onscreen = new IntersectionObserver(entries => {
-      const entry = entries.at(-1);
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
-      if (visible) playWhenReady();
-      if (started) onscreen.disconnect();
-    }, { threshold: 0.2 });
-    warmup.observe(target);
-    onscreen.observe(target);
-  }
 
   function syncMethod() {
     const playing = !method.paused && !method.ended;
@@ -305,11 +240,12 @@
   for (const name of ["loadedmetadata", "timeupdate", "seeked", "play", "pause", "ended"]) {
     method.addEventListener(name, syncMethod);
   }
+  const playMethod = () => method.play().catch(() => { method.controls = true; });
   methodPlay.addEventListener("click", () => {
     if (!method.paused) method.pause();
     else {
       if (method.ended) method.currentTime = 0;
-      method.play().catch(() => { method.controls = true; });
+      playMethod();
     }
   });
   methodSeek.addEventListener("input", () => {
@@ -318,6 +254,7 @@
   for (const button of methodChapters) {
     button.addEventListener("click", () => {
       method.currentTime = Number(button.dataset.time);
+      if (method.readyState === HTMLMediaElement.HAVE_NOTHING) playMethod();
       syncMethod();
     });
   }
@@ -325,12 +262,8 @@
   if (!method.requestFullscreen && !method.webkitEnterFullscreen) methodFullscreen.hidden = true;
   method.controls = false;
   methodControls.hidden = false;
-  const methodInputs = [methodPlay, methodSeek, ...methodChapters];
-  methodInputs.forEach(input => { input.disabled = true; });
-  method.addEventListener("loadedmetadata", () => {
-    methodInputs.forEach(input => { input.disabled = false; });
-  }, { once: true });
-  autoplayInlineGroup(method, [method]);
+  methodSeek.disabled = true;
+  method.addEventListener("loadedmetadata", () => { methodSeek.disabled = false; }, { once: true });
   syncMethod();
 
   if (location.hash) {

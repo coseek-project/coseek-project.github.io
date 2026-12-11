@@ -1,6 +1,25 @@
 (() => {
   "use strict";
-  if (!("IntersectionObserver" in window)) return;
+  const deferredMedia = document.querySelectorAll("[data-lazy-image], video[data-poster]");
+  const loadMedia = target => {
+    const image = target.querySelector("template");
+    if (image) image.replaceWith(image.content);
+    else if (target.dataset.poster) target.poster = target.dataset.poster;
+    delete target.dataset.poster;
+  };
+  if (!("IntersectionObserver" in window)) {
+    deferredMedia.forEach(loadMedia);
+    return;
+  }
+  const mediaObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      loadMedia(target);
+      mediaObserver.unobserve(target);
+    }
+  }, { rootMargin: "160px 0px" });
+  deferredMedia.forEach(target => mediaObserver.observe(target));
+
   const header = document.querySelector(".site-header");
   const hero = document.querySelector(".hero");
   if (header && hero) {
