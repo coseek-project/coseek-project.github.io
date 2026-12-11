@@ -6,10 +6,10 @@
   <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
   <meta name="theme-color" content="#f6f8fc">
   <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
-  <link rel="stylesheet" href="styles.css?v=video-fallbacks">
+  <link rel="stylesheet" href="styles.css?v=optimized-media">
   <script src="catalog.js?v=field-communication" defer></script>
-  <script src="media-data.js?v=video-fallbacks" defer></script>
-  <script src="gallery.js?v=video-fallbacks-v2" defer></script>
+  <script src="media-data.js?v=optimized-media" defer></script>
+  <script src="gallery.js?v=optimized-media" defer></script>
   <script src="capabilities.js?v=click-to-play" defer></script>
   <script src="site.js?v=gallery-lazy" defer></script>
 </head>
@@ -82,7 +82,7 @@
       <header class="section-heading"><p class="section-kicker">System overview</p><h2><span lang="en">CoSeek at a glance</span></h2></header>
       <figure class="paper-figure">
         <button id="expand-figure" class="figure-image" type="button" aria-label="Expand Figure 1" data-lazy-image>
-          <template><img src="assets/project/overview.webp" width="2798" height="986" decoding="async" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes."></template>
+          <template><img src="assets/project/overview-preview.webp" srcset="assets/project/overview-mobile.webp 960w, assets/project/overview-preview.webp 1664w, assets/project/overview.webp 2798w" sizes="(max-width: 640px) calc(100vw - 44px), (max-width: 880px) calc(100vw - 80px), (max-width: 1280px) calc(100vw - 118px), 1162px" width="2798" height="986" decoding="async" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes."></template>
           <noscript><img src="assets/project/overview.webp" width="2798" height="986" loading="lazy" alt="CoSeek paper Figure 1, showing search challenges, regional coordination, and experimental outcomes."></noscript>
           <span class="expand" aria-hidden="true">⤢</span>
         </button>
@@ -178,8 +178,8 @@
           <span lang="en">Follow how CoSeek represents TSR state, updates beliefs, exchanges evidence, assigns regions, and incorporates execution feedback.</span>
         </p>
         <div class="method-frame">
-          <video id="method-video" class="wide-video" controls playsinline muted loop preload="none" data-poster="assets/project/method-v3.jpg" aria-label="Animated method framework">
-            <source src="assets/project/method-v3.web.mp4" type="video/mp4">
+          <video id="method-video" class="wide-video" controls playsinline muted loop preload="none" data-poster="assets/project/method-v3.webp" aria-label="Animated method framework">
+            <source src="assets/project/method-v3.web.mp4?v=optimized-media" type="video/mp4">
             <source src="assets/project/method-v3.mp4" type="video/mp4">
           </video>
           <span id="method-status" class="method-video-status" role="status" hidden></span>
@@ -212,7 +212,6 @@
                 <span lang="en">Play</span>
               </button>
               <a class="method-original" href="assets/project/method-v3.mp4" target="_blank" rel="noopener">Original MP4</a>
-              <button id="method-bandwidth" class="bandwidth-toggle" type="button" aria-pressed="false">Low bandwidth</button>
               <output id="method-time" for="method-seek" aria-live="off">0:00 / 0:40</output>
               <button id="method-fullscreen" class="plain-button" type="button" aria-label="Full screen">⤢</button>
             </div>
@@ -265,7 +264,7 @@
           <div class="communication-results">
             <figure class="communication-chart">
               <a href="assets/project/results/communication-recall.png" target="_blank" rel="noopener" aria-label="Open full-size communication-range recall chart">
-                <img src="assets/project/results/communication-recall.png" width="864" height="564" loading="lazy" alt="Campus recall over the normalized team travel budget under no communication, 10 m links, 20 m links, and full communication. The 20 m setting reaches approximately 92% of full-communication recall. Shading shows standard deviations across trials.">
+                <img src="assets/project/results/communication-recall.webp" width="864" height="564" loading="lazy" alt="Campus recall over the normalized team travel budget under no communication, 10 m links, 20 m links, and full communication. The 20 m setting reaches approximately 92% of full-communication recall. Shading shows standard deviations across trials.">
               </a>
             </figure>
             <div class="communication-takeaway">
@@ -289,7 +288,7 @@
       <div class="field-platform">
         <h4><span lang="en">Robot platform</span></h4>
         <img data-lazy-src="assets/project/field-team.webp" width="856" height="530" decoding="async" alt="Three ground robots used in the field trials">
-        <img class="equipment-image" data-lazy-src="assets/project/field-platform.webp" width="1106" height="556" decoding="async" alt="Sensor, computing and wireless hardware layout">
+        <img class="equipment-image" data-lazy-src="assets/project/field-platform.webp?v=optimized-media" width="1106" height="556" decoding="async" alt="Sensor, computing and wireless hardware layout">
         <dl>
           <div><dt><span lang="en">Onboard computer</span></dt><dd>Jetson AGX Orin (64 GB)</dd></div>
           <div><dt><span lang="en">Depth camera</span></dt><dd>RealSense D435i</dd></div>

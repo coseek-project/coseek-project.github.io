@@ -38,9 +38,6 @@
     const folder = video.group === "compare" ? "assets/project" : "assets";
     const base = folder + "/" + video.id;
     const path = base + "." + type;
-    if (type === "jpg" && (video.group === "outdoor" || video.group === "indoor")) {
-      return path + "?v=elapsed-free";
-    }
     if (type !== "mp4") return path;
     const { bytes, webBytes } = media.get(video.id);
     return web && webBytes ? base + ".web.mp4?v=" + webBytes : path + "?v=" + bytes;
@@ -74,7 +71,7 @@
     else video.webkitEnterFullscreen?.();
   }
 
-  function playbackFeedback(player, status, fallback) {
+  function playbackFeedback(player, status) {
     let timer;
     let failed = false;
     const show = message => {
@@ -92,31 +89,20 @@
     };
     const wait = () => {
       show(player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ? "Loading video…" : "Buffering…");
-      timer = setTimeout(() => show("Connection is slow. " + fallback), 6500);
+      timer = setTimeout(() => show("Connection is slow. Try Original MP4."), 6500);
     };
     player.addEventListener("waiting", wait);
     for (const event of ["playing", "ended"]) player.addEventListener(event, clear);
     player.addEventListener("pause", () => { if (!failed) clear(); });
-    player.addEventListener("error", () => failure("Could not load the video. " + fallback));
+    player.addEventListener("error", () => failure("Could not load the video. Try Original MP4."));
     return () => {
       failed = false;
       wait();
       player.play().catch(error => {
         if (error.name === "NotAllowedError") failure("Press Play to start the video.");
-        else if (error.name !== "AbortError") failure("Could not play the video. " + fallback);
+        else if (error.name !== "AbortError") failure("Could not play the video. Try Original MP4.");
       });
     };
-  }
-
-  function bindBandwidth(button, player, normal, compact, play) {
-    button.addEventListener("click", () => {
-      const useCompact = button.getAttribute("aria-pressed") !== "true";
-      const position = player.currentTime;
-      button.setAttribute("aria-pressed", String(useCompact));
-      player.src = useCompact ? compact : normal;
-      player.currentTime = position;
-      play();
-    });
   }
 
   function playExperiment(info, surface, options) {
@@ -171,8 +157,7 @@
 
     const loading = el("span", "inline-video-status");
     loading.setAttribute("role", "status");
-    const bandwidth = info.group === "field";
-    const start = playbackFeedback(player, loading, bandwidth ? "Try Low bandwidth or Original MP4." : "Try Original MP4.");
+    const start = playbackFeedback(player, loading);
     const openFile = el("a", "", "Original MP4");
     openFile.href = mediaPath(info, "mp4");
     openFile.target = "_blank";
@@ -190,15 +175,7 @@
       player.playbackRate = player.defaultPlaybackRate;
     });
     label.append(speed);
-    options.append(label);
-    if (bandwidth) {
-      const button = el("button", "bandwidth-toggle", "Low bandwidth");
-      button.type = "button";
-      button.setAttribute("aria-pressed", "false");
-      bindBandwidth(button, player, mediaPath(info, "mp4", true), mediaPath(info, "compact.mp4"), start);
-      options.append(button);
-    }
-    options.append(openFile);
+    options.append(label, openFile);
     options.hidden = false;
 
     activeExperiment?.pause();
@@ -236,7 +213,7 @@
     image.alt = "";
     const { duration, poster } = media.get(video.id);
     if (poster) image.src = poster;
-    else image.dataset.lazySrc = mediaPath(video, "jpg");
+    else image.dataset.lazySrc = mediaPath(video, "webp");
     const triangle = el("span", "play-icon");
     triangle.setAttribute("aria-hidden", "true");
     button.append(image, triangle, el("span", "card-duration", time(duration)));
@@ -309,9 +286,7 @@
   for (const name of ["loadedmetadata", "timeupdate", "seeked", "play", "pause", "ended"]) {
     method.addEventListener(name, syncMethod);
   }
-  const playMethod = playbackFeedback(method, document.querySelector("#method-status"), "Try Low bandwidth or Original MP4.");
-  bindBandwidth(document.querySelector("#method-bandwidth"), method, method.querySelector("source").src,
-    "assets/project/method-v3.compact.mp4", playMethod);
+  const playMethod = playbackFeedback(method, document.querySelector("#method-status"));
   methodPlay.addEventListener("click", () => {
     if (!method.paused) method.pause();
     else {
