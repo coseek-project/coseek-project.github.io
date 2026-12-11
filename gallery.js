@@ -74,6 +74,44 @@
     else video.webkitEnterFullscreen?.();
   }
 
+  function playbackFeedback(player, status, fallback) {
+    let timer;
+    const show = message => {
+      clearTimeout(timer);
+      status.textContent = message;
+      status.hidden = false;
+    };
+    const clear = () => {
+      clearTimeout(timer);
+      status.hidden = true;
+    };
+    const wait = () => {
+      show(player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ? "Loading video…" : "Buffering…");
+      timer = setTimeout(() => show("Connection is slow. " + fallback), 6500);
+    };
+    player.addEventListener("waiting", wait);
+    for (const event of ["playing", "pause", "ended"]) player.addEventListener(event, clear);
+    player.addEventListener("error", () => show("Could not load the video. " + fallback));
+    return () => {
+      wait();
+      player.play().catch(error => {
+        if (error.name === "NotAllowedError") show("Press Play to start the video.");
+        else if (error.name !== "AbortError") show("Could not play the video. " + fallback);
+      });
+    };
+  }
+
+  function bindBandwidth(button, player, normal, compact, play) {
+    button.addEventListener("click", () => {
+      const useCompact = button.getAttribute("aria-pressed") !== "true";
+      const position = player.currentTime;
+      button.setAttribute("aria-pressed", String(useCompact));
+      player.src = useCompact ? compact : normal;
+      player.currentTime = position;
+      play();
+    });
+  }
+
   function playExperiment(info, surface, options) {
     const player = el("video", "card-video");
     player.controls = true;
@@ -81,7 +119,10 @@
     player.muted = true;
     player.preload = "auto";
     const preview = surface.querySelector("img");
-    if (preview.complete && preview.naturalWidth) player.poster = preview.currentSrc;
+    const cover = el("img", "card-video-cover");
+    cover.alt = "";
+    cover.src = preview.currentSrc || preview.src || preview.dataset.lazySrc;
+    player.poster = cover.src;
     player.setAttribute("aria-label", info.title);
 
     const fullscreen = el("button", "plain-button card-fullscreen", "⤢");
@@ -121,8 +162,10 @@
       if (event.key === "Escape" && surface.classList.contains("card-expanded")) closeExpanded();
     });
 
-    const loading = el("span", "inline-video-status", "Loading video…");
+    const loading = el("span", "inline-video-status");
     loading.setAttribute("role", "status");
+    const bandwidth = info.group === "field";
+    const start = playbackFeedback(player, loading, bandwidth ? "Try Low bandwidth or Original MP4." : "Try Original MP4.");
     const openFile = el("a", "", "Original MP4");
     openFile.href = mediaPath(info, "mp4");
     openFile.target = "_blank";
@@ -135,22 +178,31 @@
       option.selected = rate === 1;
       speed.append(option);
     }
-    speed.addEventListener("change", () => { player.playbackRate = Number(speed.value); });
+    speed.addEventListener("change", () => {
+      player.defaultPlaybackRate = Number(speed.value);
+      player.playbackRate = player.defaultPlaybackRate;
+    });
     label.append(speed);
-    options.append(label, openFile);
+    options.append(label);
+    if (bandwidth) {
+      const button = el("button", "bandwidth-toggle", "Low bandwidth");
+      button.type = "button";
+      button.setAttribute("aria-pressed", "false");
+      bindBandwidth(button, player, mediaPath(info, "mp4", true), mediaPath(info, "compact.mp4"), start);
+      options.append(button);
+    }
+    options.append(openFile);
     options.hidden = false;
 
     activeExperiment?.pause();
     activeExperiment = player;
-    surface.replaceChildren(player, fullscreen, loading);
+    surface.replaceChildren(player, cover, fullscreen, loading);
     player.focus({ preventScroll: true });
 
     player.addEventListener("loadedmetadata", () => { fullscreen.disabled = false; }, { once: true });
-    player.addEventListener("loadeddata", () => { loading.hidden = true; }, { once: true });
-    player.addEventListener("error", () => {
-      loading.textContent = "Could not play this video";
-      loading.hidden = false;
-    });
+    player.addEventListener("loadeddata", () => { cover.hidden = true; });
+    player.addEventListener("playing", () => { cover.hidden = true; });
+    player.addEventListener("emptied", () => { cover.hidden = false; });
     player.addEventListener("play", () => {
       if (activeExperiment !== player) activeExperiment?.pause();
       activeExperiment = player;
@@ -158,7 +210,7 @@
     });
 
     player.src = mediaPath(info, "mp4", true);
-    player.play().catch(() => {});
+    start();
   }
 
   function makeCard(video) {
@@ -175,10 +227,11 @@
     const image = el("img");
     image.decoding = "async";
     image.alt = "";
-    image.dataset.lazySrc = mediaPath(video, "jpg");
+    const { duration, poster } = media.get(video.id);
+    if (poster) image.src = poster;
+    else image.dataset.lazySrc = mediaPath(video, "jpg");
     const triangle = el("span", "play-icon");
     triangle.setAttribute("aria-hidden", "true");
-    const duration = media.get(video.id).duration;
     button.append(image, triangle, el("span", "card-duration", time(duration)));
     surface.append(button);
     button.addEventListener("click", () => playExperiment(video, surface, options), { once: true });
@@ -249,7 +302,9 @@
   for (const name of ["loadedmetadata", "timeupdate", "seeked", "play", "pause", "ended"]) {
     method.addEventListener(name, syncMethod);
   }
-  const playMethod = () => method.play().catch(() => { method.controls = true; });
+  const playMethod = playbackFeedback(method, document.querySelector("#method-status"), "Try Low bandwidth or Original MP4.");
+  bindBandwidth(document.querySelector("#method-bandwidth"), method, method.querySelector("source").src,
+    "assets/project/method-v3.compact.mp4", playMethod);
   methodPlay.addEventListener("click", () => {
     if (!method.paused) method.pause();
     else {
@@ -284,7 +339,8 @@
   method.controls = false;
   methodControls.hidden = false;
   methodSeek.disabled = true;
-  method.addEventListener("loadedmetadata", () => { methodSeek.disabled = false; }, { once: true });
+  method.addEventListener("emptied", () => { methodSeek.disabled = true; });
+  method.addEventListener("loadedmetadata", () => { methodSeek.disabled = false; });
   syncMethod();
 
   if (location.hash) {
