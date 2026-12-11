@@ -80,7 +80,17 @@ h1 { line-height: 1.19; }
 .hero-button-primary > span { font-size: 19px; line-height: 1; }
 .hero-button:hover { transform: translateY(-2px); box-shadow: 0 9px 25px rgba(48,85,139,.18); }
 .hero-button-primary:hover { background: #254a7c; }
-.hero-code-status { padding-inline: 10px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.hero-code-status {
+  padding: 6px 12px;
+  border: 1px solid #bedbd5;
+  border-radius: 8px;
+  background: #e4f2ee;
+  color: #426860;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.hero-code-status strong { color: #1c4c46; font-weight: 700; }
 .hero-principles { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 22px; margin: 26px 0 0; padding: 0; list-style: none; color: #62768f; font-size: 12px; line-height: 1.5; letter-spacing: .2px; }
 .hero-principles li { display: inline-flex; align-items: center; gap: 8px; }
 .hero-principles li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #6d91ba; }
