@@ -6,7 +6,7 @@
   <meta name="description" content="CoSeek research project: belief-guided multi-robot target search with limited communication.">
   <meta name="theme-color" content="#f6f8fc">
   <title>CoSeek · Belief-Guided Multi-Robot Target Search</title>
-  <link rel="stylesheet" href="styles.css?v=open-introduction-v1">
+  <link rel="stylesheet" href="styles.css?v=code-status">
   <script src="catalog.js?v=field-communication" defer></script>
   <script src="media-data.js?v=elapsed-free" defer></script>
   <script src="gallery.js?v=capabilities-v1-posters" defer></script>
@@ -59,6 +59,7 @@
         <div class="hero-actions">
           <a class="hero-button hero-button-primary" href="#scenario">Explore CoSeek <span aria-hidden="true">→</span></a>
           <a class="hero-button" href="#real-world"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z"/></svg>Real-world trials</a>
+          <span class="hero-code-status">Code coming soon</span>
         </div>
         <ul class="hero-principles" aria-label="Communication and decision conditions"><li>Range-limited links</li><li>Intermittent information exchange</li><li>Fully decentralized decisions</li></ul>
       </div>
@@ -70,9 +71,9 @@
       </header>
       <div class="abstract-copy">
         <div lang="en">
-          <p>Efficient multi-robot target search in large-scale unknown environments requires continuous integration of fragmented target evidence and effective coordination of search effort. However, communication constraints delay evidence exchange, leaving robots with divergent assessments of evolving regional search values and hindering complementary search. To address this challenge, we present <strong>CoSeek</strong>, a fully decentralized framework coupling persistent regional belief reasoning with distributed search coordination.</p>
-          <p><strong>To organize spatially and temporally distributed search information,</strong> we introduce Target Search Regions (TSRs) that associate accumulated target evidence with exploration progress, providing persistent and compact units for information exchange and coordination. <strong>To continually refine regional target beliefs</strong>, we formulate a recursive model combining scene-conditioned priors and far-field visual cues beyond the current geometric map, while discounting beliefs as unsuccessful search coverage accumulates. <strong>To mitigate belief discrepancies</strong>, robots opportunistically exchange TSR states and integrate evidence according to its role in belief inference. <strong>To sustain complementary search despite inconsistent local states</strong>, each robot independently performs belief-guided team allocation, using asynchronously available team assignment information to resolve potential decision conflicts.</p>
-          <p>Extensive experiments spanning large-scale outdoor multi-instance search, standard indoor benchmarks, and real-world deployments demonstrate improved target discovery, with sustained coordination under changing connectivity and team membership. In outdoor search, CoSeek retains <strong>89.0%</strong> of its full-communication recall while transmitting only <strong>14.8%</strong> as much data at a communication range of 20 m.</p>
+          <p>Efficient multi-robot target search in large-scale unknown environments requires continuous integration of fragmented target evidence and coordination of search effort. However, communication constraints delay evidence exchange, leaving robots with divergent assessments of evolving regional search values and hindering complementary search. To address this challenge, we present <strong>CoSeek</strong>, a fully decentralized framework coupling persistent regional belief reasoning with distributed search coordination.</p>
+          <p><strong>To organize spatially and temporally distributed search information,</strong> we introduce Target Search Regions (TSRs) that associate accumulated target evidence with exploration progress, providing persistent and compact units for information exchange and coordination. <strong>To continually refine regional target beliefs</strong>, we formulate a recursive model combining scene-conditioned priors and far-field visual cues beyond the geometric map, while discounting beliefs as unsuccessful search coverage accumulates. <strong>To mitigate belief discrepancies</strong>, robots opportunistically exchange TSR states and integrate evidence according to its role in belief inference. <strong>To sustain complementary search despite inconsistent local states</strong>, each robot independently performs belief-guided team allocation, using asynchronously available assignment information to resolve potential decision conflicts.</p>
+          <p>Extensive experiments across large-scale outdoor environments, standard indoor benchmarks, and real-world deployments demonstrate improved target discovery and sustained coordination under changing connectivity and team membership. In large-scale search with communication range limited to 20 m, CoSeek retains <strong>89.0%</strong> of recall of the full-communication baseline while transmitting only <strong>14.8%</strong> of the data.</p>
         </div>
       </div>
     </section>
