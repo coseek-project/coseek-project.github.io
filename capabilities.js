@@ -27,8 +27,6 @@
       ],
     },
   };
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const mayAutoplay = () => !reduceMotion.matches && !navigator.connection?.saveData;
   const formatTime = seconds => {
     const value = Math.max(0, Math.floor(seconds || 0));
     return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
@@ -49,8 +47,6 @@
     const index = root.querySelector(".capability-caption-index");
     const sceneLabel = root.querySelector(".capability-scene-label");
     let key = root.dataset.capability === "reasoning" ? "reasoning" : "communication";
-    let manualPause = false;
-    let visible = false;
 
     const sync = () => {
       const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 12;
@@ -75,7 +71,6 @@
     const startPlayback = () => video.play().catch(() => {});
 
     function jumpTo(position) {
-      manualPause = false;
       video.currentTime = position;
       sync();
       startPlayback();
@@ -98,7 +93,6 @@
       if (next === key) return;
       video.pause();
       key = next;
-      manualPause = false;
       source.src = "assets/project/" + scenes[key].file + ".mp4";
       delete video.dataset.poster;
       video.poster = "assets/project/" + scenes[key].file + ".jpg";
@@ -111,8 +105,8 @@
     }
 
     play.addEventListener("click", () => {
-      if (!video.paused) { manualPause = true; video.pause(); }
-      else { manualPause = false; startPlayback(); }
+      if (video.paused) startPlayback();
+      else video.pause();
     });
     replay.addEventListener("click", () => jumpTo(0));
     seek.addEventListener("input", () => {
@@ -137,15 +131,12 @@
 
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(entries => {
-        visible = entries.at(-1).intersectionRatio >= .25;
-        if (!visible) video.pause();
-        else if (!document.hidden && !manualPause && mayAutoplay()) startPlayback();
-      }, { threshold: [0, .25] });
+        if (entries.at(-1).intersectionRatio < .25) video.pause();
+      }, { threshold: .25 });
       observer.observe(video);
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) video.pause();
-      else if (visible && !manualPause && mayAutoplay()) startPlayback();
     });
     return { select };
   }

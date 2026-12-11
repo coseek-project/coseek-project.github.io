@@ -20,6 +20,7 @@
   const methodTime = document.querySelector("#method-time");
   const methodFullscreen = document.querySelector("#method-fullscreen");
   let activeExperiment = null;
+  let methodScrubbing = false;
 
   function el(tag, className, content) {
     const element = document.createElement(tag);
@@ -33,13 +34,16 @@
     return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
   }
 
-  function mediaPath(video, type) {
+  function mediaPath(video, type, web = false) {
     const folder = video.group === "compare" ? "assets/project" : "assets";
-    const path = folder + "/" + video.id + "." + type;
+    const base = folder + "/" + video.id;
+    const path = base + "." + type;
     if (type === "jpg" && (video.group === "outdoor" || video.group === "indoor")) {
       return path + "?v=elapsed-free";
     }
-    return type === "mp4" ? path + "?v=" + media.get(video.id).bytes : path;
+    if (type !== "mp4") return path;
+    const { bytes, webBytes } = media.get(video.id);
+    return web && webBytes ? base + ".web.mp4?v=" + webBytes : path + "?v=" + bytes;
   }
 
   function appendDescription(container, video) {
@@ -118,9 +122,8 @@
 
     const loading = el("span", "inline-video-status", "Loading video…");
     loading.setAttribute("role", "status");
-    const source = mediaPath(info, "mp4");
-    const openFile = el("a", "", "Open MP4");
-    openFile.href = source;
+    const openFile = el("a", "", "Original MP4");
+    openFile.href = mediaPath(info, "mp4");
     openFile.target = "_blank";
     openFile.rel = "noopener";
     const label = el("label", "", "Playback speed");
@@ -153,7 +156,7 @@
       method.pause();
     });
 
-    player.src = source;
+    player.src = mediaPath(info, "mp4", true);
     player.play().catch(() => {});
   }
 
@@ -222,14 +225,20 @@
     if (event.target === figureDialog) figureDialog.close();
   });
 
+  function showMethodProgress(position, duration) {
+    methodTime.textContent = time(position) + " / " + time(duration);
+    methodTimeline.style.setProperty("--progress", Math.min(100, (position / duration) * 100) + "%");
+  }
+
   function syncMethod() {
     const playing = !method.paused && !method.ended;
     methodPlay.textContent = playing ? "Pause" : method.ended ? "Replay" : "Play";
     const duration = Number.isFinite(method.duration) ? method.duration : Number(methodSeek.max);
     methodSeek.max = duration;
-    methodSeek.value = method.currentTime;
-    methodTime.textContent = time(method.currentTime) + " / " + time(duration);
-    methodTimeline.style.setProperty("--progress", Math.min(100, (method.currentTime / duration) * 100) + "%");
+    if (!methodScrubbing) {
+      methodSeek.value = method.currentTime;
+      showMethodProgress(method.currentTime, duration);
+    }
     const chapter = methodChapters.findLast(button => Number(button.dataset.time) <= method.currentTime + 0.02);
     for (const button of methodChapters) {
       if (button === chapter) button.setAttribute("aria-current", "step");
@@ -249,8 +258,20 @@
     }
   });
   methodSeek.addEventListener("input", () => {
+    methodScrubbing = true;
+    showMethodProgress(Number(methodSeek.value), Number(methodSeek.max));
+  });
+  methodSeek.addEventListener("change", () => {
+    methodScrubbing = false;
     if (Number.isFinite(method.duration)) method.currentTime = Number(methodSeek.value);
   });
+  for (const event of ["pointercancel", "blur"]) {
+    methodSeek.addEventListener(event, () => {
+      if (!methodScrubbing) return;
+      methodScrubbing = false;
+      syncMethod();
+    });
+  }
   for (const button of methodChapters) {
     button.addEventListener("click", () => {
       method.currentTime = Number(button.dataset.time);

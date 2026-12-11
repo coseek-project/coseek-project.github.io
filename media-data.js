@@ -1,1 +1,24 @@
-window.COSEEK_MEDIA = [{"id":"field-black-car","duration":40,"bytes":9622895},{"id":"field-extinguisher","duration":40,"bytes":9664343},{"id":"field-chair","duration":40,"bytes":9670795},{"id":"field-bench","duration":40,"bytes":9680041},{"id":"out-campus-bin","duration":25,"bytes":4107135},{"id":"out-forest-bench","duration":25,"bytes":4246438},{"id":"out-campus-person-1","duration":23,"bytes":3884114},{"id":"out-factory-dynamic","duration":33,"bytes":4391313},{"id":"out-campus-car-1","duration":20,"bytes":3361111},{"id":"in-table-2n","duration":24,"bytes":4126633},{"id":"in-bed-jef","duration":24,"bytes":3862808},{"id":"in-sofa-tbh","duration":23,"bytes":3911032},{"id":"in-cabinet-v2","duration":22,"bytes":3346670},{"id":"in-chair-2n","duration":20,"bytes":3538742},{"id":"in-sofa-jef","duration":20,"bytes":3324954},{"id":"in-chair-tbh","duration":18,"bytes":3159338},{"id":"in-table-tbh","duration":20,"bytes":3324075},{"id":"in-table-v2","duration":19,"bytes":2958187},{"id":"compare-campus","duration":41,"bytes":5899615},{"id":"compare-factory","duration":41,"bytes":6517909},{"id":"compare-forest","duration":41,"bytes":7759116},{"id":"out-factory-truck","duration":28,"bytes":4896018}];
+window.COSEEK_MEDIA = [
+  {"id": "field-black-car", "duration": 40, "bytes": 9622895, "webBytes": 7718145},
+  {"id": "field-extinguisher", "duration": 40, "bytes": 9664343, "webBytes": 6466593},
+  {"id": "field-chair", "duration": 40, "bytes": 9670795, "webBytes": 6467837},
+  {"id": "field-bench", "duration": 40, "bytes": 9680041, "webBytes": 6482087},
+  {"id": "out-campus-bin", "duration": 25, "bytes": 4107135, "webBytes": 2770180},
+  {"id": "out-forest-bench", "duration": 25, "bytes": 4246438, "webBytes": 2867288},
+  {"id": "out-campus-person-1", "duration": 23, "bytes": 3884114, "webBytes": 2617236},
+  {"id": "out-factory-dynamic", "duration": 33, "bytes": 4391313, "webBytes": 2964454},
+  {"id": "out-campus-car-1", "duration": 20, "bytes": 3361111, "webBytes": 2253049},
+  {"id": "in-table-2n", "duration": 24, "bytes": 4126633, "webBytes": 2771194},
+  {"id": "in-bed-jef", "duration": 24, "bytes": 3862808, "webBytes": 2569693},
+  {"id": "in-sofa-tbh", "duration": 23, "bytes": 3911032, "webBytes": 2645103},
+  {"id": "in-cabinet-v2", "duration": 22, "bytes": 3346670, "webBytes": 2247030},
+  {"id": "in-chair-2n", "duration": 20, "bytes": 3538742, "webBytes": 2411193},
+  {"id": "in-sofa-jef", "duration": 20, "bytes": 3324954, "webBytes": 2217069},
+  {"id": "in-chair-tbh", "duration": 18, "bytes": 3159338, "webBytes": 2141336},
+  {"id": "in-table-tbh", "duration": 20, "bytes": 3324075, "webBytes": 2224955},
+  {"id": "in-table-v2", "duration": 19, "bytes": 2958187, "webBytes": 1959387},
+  {"id": "compare-campus", "duration": 41, "bytes": 5899615, "webBytes": 3938566},
+  {"id": "compare-factory", "duration": 41, "bytes": 6517909, "webBytes": 4359056},
+  {"id": "compare-forest", "duration": 41, "bytes": 7759116, "webBytes": 5173001},
+  {"id": "out-factory-truck", "duration": 28, "bytes": 4896018, "webBytes": 3293683}
+];
