@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="styles.css?v=web-video">
   <script src="catalog.js?v=field-communication" defer></script>
   <script src="media-data.js?v=web-video" defer></script>
-  <script src="gallery.js?v=web-video" defer></script>
+  <script src="gallery.js?v=gallery-lazy" defer></script>
   <script src="capabilities.js?v=click-to-play" defer></script>
-  <script src="site.js?v=deferred-media" defer></script>
+  <script src="site.js?v=gallery-lazy" defer></script>
 </head>
 <body>
   <a class="skip" href="#abstract"><span lang="en">Skip to content</span></a>
@@ -286,8 +286,8 @@
     <div class="field-setup">
       <div class="field-platform">
         <h4><span lang="en">Robot platform</span></h4>
-        <img src="assets/project/field-team.webp" width="856" height="530" loading="lazy" alt="Three ground robots used in the field trials">
-        <img class="equipment-image" src="assets/project/field-platform.webp" width="1106" height="556" loading="lazy" alt="Sensor, computing and wireless hardware layout">
+        <img data-lazy-src="assets/project/field-team.webp" width="856" height="530" decoding="async" alt="Three ground robots used in the field trials">
+        <img class="equipment-image" data-lazy-src="assets/project/field-platform.webp" width="1106" height="556" decoding="async" alt="Sensor, computing and wireless hardware layout">
         <dl>
           <div><dt><span lang="en">Onboard computer</span></dt><dd>Jetson AGX Orin (64 GB)</dd></div>
           <div><dt><span lang="en">Depth camera</span></dt><dd>RealSense D435i</dd></div>
@@ -299,19 +299,19 @@
         <h4><span lang="en">Field sites</span></h4>
         <div class="site-tiles">
           <figure>
-            <img src="assets/project/site-open.webp" width="1146" height="900" loading="lazy" alt="Overhead view of the open outdoor site">
+            <img data-lazy-src="assets/project/site-open.webp" width="1146" height="900" decoding="async" alt="Overhead view of the open outdoor site">
             <figcaption><strong><span lang="en">Open outdoor site</span></strong><span lang="en">178 × 182 m · Black car</span></figcaption>
           </figure>
           <figure>
-            <img src="assets/project/site-teaching.webp" width="1250" height="839" loading="lazy" alt="Overhead view of the teaching building">
+            <img data-lazy-src="assets/project/site-teaching.webp" width="1250" height="839" decoding="async" alt="Overhead view of the teaching building">
             <figcaption><strong><span lang="en">Teaching building</span></strong><span lang="en">83 × 71 m · Fire extinguisher</span></figcaption>
           </figure>
           <figure>
-            <img src="assets/project/site-mixed.webp" width="1250" height="743" loading="lazy" alt="Overhead view of the indoor–outdoor site">
+            <img data-lazy-src="assets/project/site-mixed.webp" width="1250" height="743" decoding="async" alt="Overhead view of the indoor–outdoor site">
             <figcaption><strong><span lang="en">Indoor–outdoor site</span></strong><span lang="en">75 × 99 m · Chair</span></figcaption>
           </figure>
           <figure>
-            <img src="assets/project/site-community.webp" width="490" height="427" loading="lazy" alt="Overhead view of the residential community">
+            <img data-lazy-src="assets/project/site-community.webp" width="490" height="427" decoding="async" alt="Overhead view of the residential community">
             <figcaption><strong><span lang="en">Residential community</span></strong><span lang="en">93 × 90 m · Bench</span></figcaption>
           </figure>
         </div>

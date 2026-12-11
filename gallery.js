@@ -80,7 +80,8 @@
     player.playsInline = true;
     player.muted = true;
     player.preload = "auto";
-    player.poster = mediaPath(info, "jpg");
+    const preview = surface.querySelector("img");
+    if (preview.complete && preview.naturalWidth) player.poster = preview.currentSrc;
     player.setAttribute("aria-label", info.title);
 
     const fullscreen = el("button", "plain-button card-fullscreen", "⤢");
@@ -172,10 +173,9 @@
     button.setAttribute("aria-label", "Play " + title);
 
     const image = el("img");
-    image.loading = "lazy";
     image.decoding = "async";
     image.alt = "";
-    image.src = mediaPath(video, "jpg");
+    image.dataset.lazySrc = mediaPath(video, "jpg");
     const triangle = el("span", "play-icon");
     triangle.setAttribute("aria-hidden", "true");
     const duration = media.get(video.id).duration;

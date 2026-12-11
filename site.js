@@ -1,11 +1,17 @@
 (() => {
   "use strict";
-  const deferredMedia = document.querySelectorAll("[data-lazy-image], video[data-poster]");
+  const deferredMedia = document.querySelectorAll("[data-lazy-image], [data-lazy-src], video[data-poster]");
   const loadMedia = target => {
-    const image = target.querySelector("template");
-    if (image) image.replaceWith(image.content);
-    else if (target.dataset.poster) target.poster = target.dataset.poster;
-    delete target.dataset.poster;
+    if (target.dataset.lazySrc) {
+      target.src = target.dataset.lazySrc;
+      delete target.dataset.lazySrc;
+    } else if (target.dataset.poster) {
+      target.poster = target.dataset.poster;
+      delete target.dataset.poster;
+    } else {
+      const image = target.querySelector("template");
+      if (image) image.replaceWith(image.content);
+    }
   };
   if (!("IntersectionObserver" in window)) {
     deferredMedia.forEach(loadMedia);
