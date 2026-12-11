@@ -74,20 +74,18 @@ h1 { line-height: 1.19; }
 .hero-title-condition strong { position: relative; isolation: isolate; display: inline-block; color: #2c777c; font-size: 1.28em; font-weight: 700; white-space: nowrap; }
 .hero-title-condition strong::after { content: ""; position: absolute; z-index: -1; left: -.06em; right: -.06em; bottom: .08em; height: .2em; border-radius: 3px; background: #d6eae6; }
 .hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.hero-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 21px; border: 1px solid #c6d4e8; border-radius: 999px; background: rgba(255,255,255,.82); color: #2c527e; font-size: 15px; font-weight: 650; line-height: 1.4; transition: transform .2s, box-shadow .2s, background .2s; }
+.hero-button, .hero-code-status { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 21px; border: 1px solid; border-radius: 999px; font-size: 15px; line-height: 1.4; }
+.hero-button { gap: 10px; border-color: #c6d4e8; background: rgba(255,255,255,.82); color: #2c527e; font-weight: 650; transition: transform .2s, box-shadow .2s, background .2s; }
 .hero-button svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .hero-button-primary { background: #315a91; border-color: #315a91; color: #fff; box-shadow: 0 7px 22px rgba(48,85,139,.22); }
 .hero-button-primary > span { font-size: 19px; line-height: 1; }
 .hero-button:hover { transform: translateY(-2px); box-shadow: 0 9px 25px rgba(48,85,139,.18); }
 .hero-button-primary:hover { background: #254a7c; }
 .hero-code-status {
-  padding: 6px 12px;
-  border: 1px solid #bedbd5;
-  border-radius: 8px;
+  gap: .25em;
+  border-color: #bedbd5;
   background: #e4f2ee;
   color: #426860;
-  font-size: 15px;
-  line-height: 1.4;
   white-space: nowrap;
 }
 .hero-code-status strong { color: #1c4c46; font-weight: 700; }
@@ -406,7 +404,7 @@ dialog::backdrop { background: rgba(20,29,44,.79); }
   .hero-title-detail { margin-top: 15px; font-size: clamp(23px, 6.6vw, 29px); line-height: 1.28; }
   .hero-title-condition { margin-top: 8px; }
   .hero-actions { gap: 9px; margin-top: 26px; }
-  .hero-button { min-height: 42px; padding: 10px 15px; font-size: 13px; }
+  .hero-button, .hero-code-status { min-height: 42px; padding: 10px 15px; font-size: 13px; }
   .hero-principles { max-width: 330px; margin: 24px auto 0; gap: 7px 14px; font-size: 11px; }
   .hero-routes { opacity: .16; }
   .hero-glow-blue { left: -380px; }
