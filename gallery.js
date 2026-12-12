@@ -21,6 +21,82 @@
   const methodFullscreen = document.querySelector("#method-fullscreen");
   let activeExperiment = null;
   let methodScrubbing = false;
+  let methodStarted = false;
+  let prepared = null;
+  let prepareTimer;
+  const visiblePreviews = new Set();
+  const preparePreview = new Map();
+
+  function clearPrepared() {
+    const previous = prepared;
+    prepared = null;
+    previous?.cancel();
+  }
+
+  function warmPreview(target) {
+    if (prepared?.target === target || navigator.connection?.saveData || document.hidden) return;
+    if ([...document.querySelectorAll("video")].some(video => !video.paused)) return;
+    clearPrepared();
+    const preview = preparePreview.get(target)();
+    if (preview) prepared = { target, ...preview };
+  }
+
+  function takePrepared(target) {
+    if (prepared?.target !== target) {
+      clearPrepared();
+      return null;
+    }
+    const video = prepared.video;
+    prepared = null;
+    return video;
+  }
+
+  const previewObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.15) visiblePreviews.add(entry.target);
+      else visiblePreviews.delete(entry.target);
+    }
+    clearTimeout(prepareTimer);
+    prepareTimer = setTimeout(() => {
+      let nearest;
+      let distance = Infinity;
+      for (const target of visiblePreviews) {
+        if (target === method ? methodStarted : !target.querySelector(".card-media")) continue;
+        const bounds = target.getBoundingClientRect();
+        const gap = Math.abs(bounds.top + bounds.height / 2 - window.innerHeight / 2);
+        if (gap >= distance) continue;
+        nearest = target;
+        distance = gap;
+      }
+      if (nearest) warmPreview(nearest);
+      else clearPrepared();
+    }, 420);
+  }, { threshold: 0.15 }) : null;
+
+  function registerPreview(target, trigger, prepare) {
+    preparePreview.set(target, prepare);
+    previewObserver?.observe(target);
+    trigger.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") warmPreview(target);
+    });
+    trigger.addEventListener("focus", () => warmPreview(target));
+  }
+
+  function releaseExperiment() {
+    const previous = activeExperiment;
+    activeExperiment = null;
+    previous?.release();
+  }
+
+  function releaseMethod() {
+    if (!methodStarted) return;
+    const position = method.currentTime;
+    methodStarted = false;
+    method.pause();
+    method.preload = "none";
+    method.load();
+    method.currentTime = position;
+  }
 
   function el(tag, className, content) {
     const element = document.createElement(tag);
@@ -105,13 +181,15 @@
     };
   }
 
-  function playExperiment(info, surface, options) {
-    const player = el("video", "card-video");
+  function playExperiment(info, surface, options, state) {
+    const warmed = takePrepared(surface);
+    const player = warmed && !warmed.error ? warmed : el("video", "card-video");
     player.controls = true;
     player.playsInline = true;
     player.muted = true;
     player.preload = "auto";
-    const preview = surface.querySelector("img");
+    const button = surface.querySelector(".card-media");
+    const preview = button.querySelector("img");
     const cover = el("img", "card-video-cover");
     cover.alt = "";
     cover.src = preview.currentSrc || preview.src || preview.dataset.lazySrc;
@@ -150,10 +228,11 @@
         updateFullscreenButton();
       }
     });
-    surface.addEventListener("fullscreenchange", updateFullscreenButton);
+    const listeners = new AbortController();
+    surface.addEventListener("fullscreenchange", updateFullscreenButton, { signal: listeners.signal });
     surface.addEventListener("keydown", event => {
       if (event.key === "Escape" && surface.classList.contains("card-expanded")) closeExpanded();
-    });
+    }, { signal: listeners.signal });
 
     const loading = el("span", "inline-video-status");
     loading.setAttribute("role", "status");
@@ -167,7 +246,7 @@
     for (const rate of [0.5, 1, 1.5, 2]) {
       const option = el("option", "", rate + "×");
       option.value = rate;
-      option.selected = rate === 1;
+      option.selected = rate === state.rate;
       speed.append(option);
     }
     speed.addEventListener("change", () => {
@@ -178,22 +257,32 @@
     options.append(label, openFile);
     options.hidden = false;
 
-    activeExperiment?.pause();
-    activeExperiment = player;
+    releaseExperiment();
+    releaseMethod();
+    activeExperiment = { player, release() {
+      state.position = player.ended ? 0 : player.currentTime;
+      state.rate = player.playbackRate;
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      listeners.abort();
+      closeExpanded();
+      surface.replaceChildren(button);
+      options.replaceChildren();
+      options.hidden = true;
+    } };
     surface.replaceChildren(player, cover, fullscreen, loading);
     player.focus({ preventScroll: true });
 
+    fullscreen.disabled = player.readyState < HTMLMediaElement.HAVE_METADATA;
     player.addEventListener("loadedmetadata", () => { fullscreen.disabled = false; }, { once: true });
-    player.addEventListener("loadeddata", () => { cover.hidden = true; });
     player.addEventListener("playing", () => { cover.hidden = true; });
     player.addEventListener("emptied", () => { cover.hidden = false; });
-    player.addEventListener("play", () => {
-      if (activeExperiment !== player) activeExperiment?.pause();
-      activeExperiment = player;
-      method.pause();
-    });
 
-    player.src = mediaPath(info, "mp4", true);
+    if (!player.src) player.src = mediaPath(info, "mp4", true);
+    if (state.position) player.currentTime = state.position;
+    player.defaultPlaybackRate = state.rate;
+    player.playbackRate = state.rate;
     start();
   }
 
@@ -224,7 +313,18 @@
     triangle.setAttribute("aria-hidden", "true");
     button.append(image, triangle, el("span", "card-duration", time(duration)));
     surface.append(button);
-    button.addEventListener("click", () => playExperiment(video, surface, options), { once: true });
+    const state = { position: 0, rate: 1 };
+    button.addEventListener("click", () => playExperiment(video, surface, options, state));
+    registerPreview(surface, button, () => {
+      if (!surface.querySelector(".card-media")) return null;
+      const player = el("video", "card-video");
+      player.preload = "metadata";
+      player.src = mediaPath(video, "mp4", true);
+      return { video: player, cancel() {
+        player.removeAttribute("src");
+        player.load();
+      } };
+    });
 
     const copy = el("div", "card-copy");
     copy.append(el("h4", "", title));
@@ -292,7 +392,44 @@
   for (const name of ["loadedmetadata", "timeupdate", "seeked", "play", "pause", "ended"]) {
     method.addEventListener(name, syncMethod);
   }
-  const playMethod = playbackFeedback(method, document.querySelector("#method-status"));
+  const startMethod = playbackFeedback(method, document.querySelector("#method-status"));
+  function playMethod() {
+    releaseExperiment();
+    takePrepared(method);
+    if (method.error) {
+      const position = method.currentTime;
+      method.load();
+      method.currentTime = position;
+    }
+    startMethod();
+  }
+  registerPreview(method, methodPlay, () => {
+    if (methodStarted) return null;
+    method.preload = "metadata";
+    method.load();
+    return { video: method, cancel() {
+      method.preload = "none";
+      method.load();
+    } };
+  });
+  for (const button of methodChapters) {
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") warmPreview(method);
+    });
+    button.addEventListener("focus", () => warmPreview(method));
+  }
+  document.addEventListener("play", event => {
+    const video = event.target;
+    if (!(video instanceof HTMLVideoElement) || video.paused) return;
+    if (activeExperiment?.player !== video) releaseExperiment();
+    if (prepared?.video === video) prepared = null;
+    else clearPrepared();
+    if (video === method) methodStarted = true;
+    else releaseMethod();
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearPrepared();
+  });
   methodPlay.addEventListener("click", () => {
     if (!method.paused) method.pause();
     else {
@@ -318,7 +455,7 @@
   for (const button of methodChapters) {
     button.addEventListener("click", () => {
       method.currentTime = Number(button.dataset.time);
-      if (method.readyState === HTMLMediaElement.HAVE_NOTHING) playMethod();
+      if (!methodStarted || method.readyState === HTMLMediaElement.HAVE_NOTHING) playMethod();
       syncMethod();
     });
   }
