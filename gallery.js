@@ -39,7 +39,7 @@
   function warmPreview(target) {
     if (prepared?.target === target || navigator.connection?.saveData || document.hidden) return;
     if (target === method && methodStarted) return;
-    if ([...document.querySelectorAll("video")].some(video => video !== method && !video.paused)) return;
+    if (activeExperiment && !activeExperiment.player.paused) return;
     clearPrepared();
     const preview = preparePreview.get(target)();
     if (preview) prepared = { target, ...preview };
@@ -499,6 +499,7 @@
       if (prepared?.video === method) prepared = null;
       return;
     }
+    if (!gallery.contains(video)) return;
     if (activeExperiment?.player !== video) releaseExperiment();
     if (prepared?.video === video) prepared = null;
     else clearPrepared();

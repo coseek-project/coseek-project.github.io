@@ -129,24 +129,8 @@
     renderSteps();
     sync();
 
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => {
-        if (entries.at(-1).intersectionRatio < .25) video.pause();
-      }, { threshold: .25 });
-      observer.observe(video);
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) video.pause();
-    });
     return { select };
   }
-
-  document.addEventListener("play", event => {
-    if (!(event.target instanceof HTMLVideoElement) || event.target.id === "method-video") return;
-    document.querySelectorAll("video:not(#method-video)").forEach(video => {
-      if (video !== event.target && !video.paused) video.pause();
-    });
-  }, true);
 
   document.querySelectorAll("[data-capability]").forEach(root => {
     const player = createPlayer(root);
