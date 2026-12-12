@@ -22,6 +22,9 @@
   let activeExperiment = null;
   let methodScrubbing = false;
   let methodStarted = false;
+  let methodPausedByUser = false;
+  let methodInView = false;
+  let methodAutoplayTimer;
   let prepared = null;
   let prepareTimer;
   const visiblePreviews = new Set();
@@ -403,6 +406,30 @@
     }
     startMethod();
   }
+
+  function updateMethodAutoplay() {
+    clearTimeout(methodAutoplayTimer);
+    if (!methodInView || document.hidden) {
+      if (!method.paused) method.pause();
+      return;
+    }
+    if (methodPausedByUser || navigator.connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    methodAutoplayTimer = setTimeout(() => {
+      if (methodPausedByUser || document.hidden || !method.paused) return;
+      const otherVideoPlaying = [...document.querySelectorAll("video")].some(video => video !== method && !video.paused);
+      if (!otherVideoPlaying) playMethod();
+    }, 350);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const methodObserver = new IntersectionObserver(entries => {
+      methodInView = entries.at(-1).intersectionRatio >= 0.45;
+      updateMethodAutoplay();
+    }, { threshold: 0.45 });
+    methodObserver.observe(method);
+    document.addEventListener("visibilitychange", updateMethodAutoplay);
+  }
+
   registerPreview(method, methodPlay, () => {
     if (methodStarted) return null;
     method.preload = "metadata";
@@ -431,8 +458,11 @@
     if (document.hidden) clearPrepared();
   });
   methodPlay.addEventListener("click", () => {
-    if (!method.paused) method.pause();
-    else {
+    methodPausedByUser = !method.paused;
+    if (methodPausedByUser) {
+      clearTimeout(methodAutoplayTimer);
+      method.pause();
+    } else {
       if (method.ended) method.currentTime = 0;
       playMethod();
     }
@@ -455,7 +485,7 @@
   for (const button of methodChapters) {
     button.addEventListener("click", () => {
       method.currentTime = Number(button.dataset.time);
-      if (!methodStarted || method.readyState === HTMLMediaElement.HAVE_NOTHING) playMethod();
+      if (!methodPausedByUser && (!methodStarted || method.readyState === HTMLMediaElement.HAVE_NOTHING)) playMethod();
       syncMethod();
     });
   }
