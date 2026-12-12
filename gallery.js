@@ -211,9 +211,15 @@
     const image = el("img");
     image.decoding = "async";
     image.alt = "";
-    const { duration, poster } = media.get(video.id);
-    if (poster) image.src = poster;
-    else image.dataset.lazySrc = mediaPath(video, "webp");
+    const { duration } = media.get(video.id);
+    const poster = mediaPath(video, "webp");
+    if (video.group === "field") {
+      image.loading = "lazy";
+      image.addEventListener("error", () => { image.src = mediaPath(video, "jpg"); }, { once: true });
+      image.src = poster;
+    } else {
+      image.dataset.lazySrc = poster;
+    }
     const triangle = el("span", "play-icon");
     triangle.setAttribute("aria-hidden", "true");
     button.append(image, triangle, el("span", "card-duration", time(duration)));
