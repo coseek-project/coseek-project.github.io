@@ -96,6 +96,7 @@
     const position = method.currentTime;
     methodStarted = false;
     method.pause();
+    method.removeAttribute("src");
     method.preload = "none";
     method.load();
     method.currentTime = position;
@@ -153,6 +154,17 @@
   function playbackFeedback(player, status) {
     let timer;
     let failed = false;
+    let startupTimer;
+    let download;
+    let localSource;
+    let retried = false;
+    let firstFrameReady = false;
+    const cancelStartup = () => {
+      clearTimeout(startupTimer);
+      startupTimer = undefined;
+      download?.abort();
+      download = undefined;
+    };
     const show = message => {
       clearTimeout(timer);
       status.textContent = message;
@@ -169,19 +181,70 @@
     const wait = () => {
       show(player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ? "Loading video…" : "Buffering…");
       timer = setTimeout(() => show("Connection is slow. Try Original MP4."), 6500);
+      if (!firstFrameReady && player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && startupTimer === undefined && !retried) {
+        startupTimer = setTimeout(retryStartup, 3000);
+      }
     };
+    async function retryStartup() {
+      startupTimer = undefined;
+      if (player.paused || player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || navigator.connection?.saveData) return;
+      const source = player.currentSrc || player.src;
+      if (!source || !source.startsWith(location.origin + "/")) return;
+      retried = true;
+      const request = new AbortController();
+      download = request;
+      const timeout = setTimeout(() => request.abort(), 15000);
+      try {
+        // Retry a stalled range request using a regular download of the same web video.
+        const response = await fetch(source, { signal: request.signal });
+        const size = Number(response.headers.get("Content-Length"));
+        if (!response.ok || response.status !== 200 || !size || size > 8_000_000) {
+          request.abort();
+          return;
+        }
+        const file = await response.blob();
+        if (request.signal.aborted || player.paused || player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+        const position = player.currentTime;
+        localSource = URL.createObjectURL(file);
+        player.src = localSource;
+        player.currentTime = position;
+        start();
+      } catch {
+        // The native request remains active until either copy is ready to play.
+      } finally {
+        clearTimeout(timeout);
+        if (download === request) download = undefined;
+      }
+    }
     player.addEventListener("waiting", wait);
+    player.addEventListener("loadeddata", () => {
+      firstFrameReady = true;
+      cancelStartup();
+    });
     for (const event of ["playing", "ended"]) player.addEventListener(event, clear);
-    player.addEventListener("pause", () => { if (!failed) clear(); });
+    player.addEventListener("pause", () => {
+      cancelStartup();
+      if (!failed) clear();
+    });
+    player.addEventListener("emptied", () => {
+      if (player.src === localSource) return;
+      cancelStartup();
+      if (localSource) URL.revokeObjectURL(localSource);
+      localSource = undefined;
+      retried = false;
+      firstFrameReady = false;
+      if (!player.paused) wait();
+    });
     player.addEventListener("error", () => failure("Could not load the video. Try Original MP4."));
-    return () => {
+    function start() {
       failed = false;
       wait();
       player.play().catch(error => {
         if (error.name === "NotAllowedError") failure("Press Play to start the video.");
         else if (error.name !== "AbortError") failure("Could not play the video. Try Original MP4.");
       });
-    };
+    }
+    return start;
   }
 
   function playExperiment(info, surface, options, state) {
