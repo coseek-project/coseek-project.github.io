@@ -142,8 +142,8 @@
   }
 
   document.addEventListener("play", event => {
-    if (!(event.target instanceof HTMLVideoElement)) return;
-    document.querySelectorAll("video").forEach(video => {
+    if (!(event.target instanceof HTMLVideoElement) || event.target.id === "method-video") return;
+    document.querySelectorAll("video:not(#method-video)").forEach(video => {
       if (video !== event.target && !video.paused) video.pause();
     });
   }, true);

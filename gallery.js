@@ -38,7 +38,8 @@
 
   function warmPreview(target) {
     if (prepared?.target === target || navigator.connection?.saveData || document.hidden) return;
-    if ([...document.querySelectorAll("video")].some(video => !video.paused)) return;
+    if (target === method && methodStarted) return;
+    if ([...document.querySelectorAll("video")].some(video => video !== method && !video.paused)) return;
     clearPrepared();
     const preview = preparePreview.get(target)();
     if (preview) prepared = { target, ...preview };
@@ -89,17 +90,6 @@
     const previous = activeExperiment;
     activeExperiment = null;
     previous?.release();
-  }
-
-  function releaseMethod() {
-    if (!methodStarted) return;
-    const position = method.currentTime;
-    methodStarted = false;
-    method.pause();
-    method.removeAttribute("src");
-    method.preload = "none";
-    method.load();
-    method.currentTime = position;
   }
 
   function el(tag, className, content) {
@@ -324,7 +314,6 @@
     options.hidden = false;
 
     releaseExperiment();
-    releaseMethod();
     activeExperiment = { player, release() {
       state.position = player.ended ? 0 : player.currentTime;
       state.rate = player.playbackRate;
@@ -460,8 +449,7 @@
   }
   const startMethod = playbackFeedback(method, document.querySelector("#method-status"));
   function playMethod() {
-    releaseExperiment();
-    takePrepared(method);
+    if (prepared?.target === method) takePrepared(method);
     if (method.error) {
       const position = method.currentTime;
       method.load();
@@ -472,15 +460,11 @@
 
   function updateMethodAutoplay() {
     clearTimeout(methodAutoplayTimer);
-    if (!methodInView || document.hidden) {
-      if (!method.paused) method.pause();
-      return;
-    }
+    if (!methodInView || document.hidden || !method.paused) return;
     if (methodPausedByUser || navigator.connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     methodAutoplayTimer = setTimeout(() => {
       if (methodPausedByUser || document.hidden || !method.paused) return;
-      const otherVideoPlaying = [...document.querySelectorAll("video")].some(video => video !== method && !video.paused);
-      if (!otherVideoPlaying) playMethod();
+      playMethod();
     }, 350);
   }
 
@@ -494,7 +478,6 @@
   }
 
   registerPreview(method, methodPlay, () => {
-    if (methodStarted) return null;
     method.preload = "metadata";
     method.load();
     return { video: method, cancel() {
@@ -511,11 +494,14 @@
   document.addEventListener("play", event => {
     const video = event.target;
     if (!(video instanceof HTMLVideoElement) || video.paused) return;
+    if (video === method) {
+      methodStarted = true;
+      if (prepared?.video === method) prepared = null;
+      return;
+    }
     if (activeExperiment?.player !== video) releaseExperiment();
     if (prepared?.video === video) prepared = null;
     else clearPrepared();
-    if (video === method) methodStarted = true;
-    else releaseMethod();
   }, true);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) clearPrepared();
